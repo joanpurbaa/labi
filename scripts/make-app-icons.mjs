@@ -77,7 +77,7 @@ async function place(mascot, size, ratio, background, alpha) {
 	if (!alpha) {
 		pipeline = pipeline.flatten({ background: CREAM }).removeAlpha();
 	}
-	return pipeline.png({ compressionLevel: 9 }).toBuffer();
+	return pipeline.png({ compressionLevel: 9, adaptiveFiltering: true, palette: true, quality: 92 }).toBuffer();
 }
 
 async function monochrome(mascot, size, ratio) {
@@ -91,7 +91,7 @@ async function monochrome(mascot, size, ratio) {
 		.toBuffer();
 	return sharp(base)
 		.composite([{ input: layer.buf, left, top, blend: "dest-in" }])
-		.png({ compressionLevel: 9 })
+		.png({ compressionLevel: 9, adaptiveFiltering: true, palette: true, quality: 92 })
 		.toBuffer();
 }
 

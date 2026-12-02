@@ -1,13 +1,13 @@
 // Optimasi maskot LABI ke WebP (jaga alpha, 512 px sisi).
-// Pakai: node scripts/optimize-mascot.mjs assets/image assets/mascot
+// Pakai: node scripts/optimize-mascot.mjs assets/mascot assets/mascot
 //
-// Sumber ada di assets/image (PNG atau WebP, transparan). Hasil ditulis ke
+// Sumber ada di assets/mascot (PNG atau WebP, transparan). Hasil ditulis ke
 // assets/mascot sebagai WebP agar bisa di-require oleh mascotRegistry.
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 import sharp from "sharp";
 
-const SRC = resolve(process.argv[2] ?? "assets/image");
+const SRC = resolve(process.argv[2] ?? "assets/mascot");
 const OUT = resolve(process.argv[3] ?? "assets/mascot");
 
 const KEYS = [

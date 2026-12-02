@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, {
+	cancelAnimation,
 	useAnimatedStyle,
 	useReducedMotion,
 	useSharedValue,
@@ -69,9 +70,12 @@ function isToday(iso: string): boolean {
 function SkeletonBox({ height }: { height: number }) {
 	const reduceMotion = useReducedMotion();
 	const opacity = useSharedValue(1);
-	opacity.value = reduceMotion
-		? 1
-		: withRepeat(withTiming(0.45, { duration: 900 }), -1, true);
+	useEffect(() => {
+		opacity.value = reduceMotion
+			? 1
+			: withRepeat(withTiming(0.45, { duration: 900 }), -1, true);
+		return () => cancelAnimation(opacity);
+	}, [reduceMotion, opacity]);
 	const animatedStyle = useAnimatedStyle(() => ({
 		opacity: opacity.value,
 	}));
@@ -350,30 +354,32 @@ export default function SesiDetailScreen() {
 					<>
 						<FadeIn delay={40}>
 							<Card style={styles.heroCard}>
-								<View accessible accessibilityLabel={vm.score.ariaLabel}>
-									<ProgressRing
-										progress={(vm.score.percent ?? 0) / 100}
-										size={148}
-									>
-										<Text style={[type.display, styles.percent]}>
-											{vm.score.percent === null
-												? "—"
-												: `${Math.round(vm.score.percent)}%`}
-										</Text>
-									</ProgressRing>
-								</View>
-								<Text style={[type.h3, styles.heroLabel]}>
-									{vm.score.label}
-								</Text>
-								<Text style={[type.body, styles.heroSentence]}>
-									{vm.score.summarySentence}
-								</Text>
-								{vm.score.deltaVsPrevious !== null ? (
-									<Text style={[type.small, styles.delta]}>
-										{vm.score.deltaVsPrevious > 0 ? "▲ " : "▼ "}
-										{Math.abs(vm.score.deltaVsPrevious)}% dari sesi lalu
+								<View style={styles.heroInner}>
+									<View accessible accessibilityLabel={vm.score.ariaLabel}>
+										<ProgressRing
+											progress={(vm.score.percent ?? 0) / 100}
+											size={148}
+										>
+											<Text style={[type.display, styles.percent]}>
+												{vm.score.percent === null
+													? "—"
+													: `${Math.round(vm.score.percent)}%`}
+											</Text>
+										</ProgressRing>
+									</View>
+									<Text style={[type.h3, styles.heroLabel]}>
+										{vm.score.label}
 									</Text>
-								) : null}
+									<Text style={[type.body, styles.heroSentence]}>
+										{vm.score.summarySentence}
+									</Text>
+									{vm.score.deltaVsPrevious !== null ? (
+										<Text style={[type.small, styles.delta]}>
+											{vm.score.deltaVsPrevious > 0 ? "▲ " : "▼ "}
+											{Math.abs(vm.score.deltaVsPrevious)}% dari sesi lalu
+										</Text>
+									) : null}
+								</View>
 							</Card>
 						</FadeIn>
 
@@ -839,7 +845,11 @@ const styles = StyleSheet.create({
 	},
 	heroCard: {
 		marginTop: spacing.lg,
+	},
+	heroInner: {
+		width: "100%",
 		alignItems: "center",
+		justifyContent: "center",
 	},
 	percent: {
 		color: colors.primary,

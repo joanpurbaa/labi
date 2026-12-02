@@ -22,7 +22,7 @@ import {
 	colors,
 	layout,
 	radii,
-
+	shadows,
 	spacing,
 	type,
 } from "../constants/theme";
@@ -240,28 +240,45 @@ export default function PertanyaanDokterScreen() {
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
 			>
-				<Mascot
-					expression="menenangkan"
-					size={96}
-					decorative
-					style={styles.heroMascot}
-				/>
+				<FadeIn>
+					<Card variant="warm" style={styles.topCard}>
+						<View style={styles.topRow}>
+							<Mascot
+								expression="menenangkan"
+								size={80}
+								decorative
+								style={styles.heroMascot}
+							/>
+							<View style={styles.topText}>
+								<Text style={[type.bodyStrong, styles.topTitle]}>
+									Daftar Pertanyaan Konsultasi
+								</Text>
+								<Text style={[type.body, styles.intro]}>
+									Tandai hal yang ingin ditanyakan agar dokter mendapat gambaran lengkap kondisi {survivorName}.
+								</Text>
+							</View>
+						</View>
 
-				<Text style={[type.body, styles.intro]}>
-					Tandai hal yang ingin kamu tanyakan, agar tidak terlewat saat
-					bertemu dokter.
-				</Text>
-
-				<Card style={styles.progressCard}>
-					<View style={styles.progressRow}>
-						<Text style={[type.bodyStrong, styles.progressValue]}>
-							{done} dari {total} ditandai
-						</Text>
-						<Text style={[type.small, styles.progressHint]}>
-							Bisa diubah kapan saja
-						</Text>
-					</View>
-				</Card>
+						<View style={styles.trackerWrap}>
+							<View style={styles.trackerRow}>
+								<Text style={[type.bodyStrong, styles.progressValue]}>
+									{done} dari {total} pertanyaan ditandai
+								</Text>
+								<Text style={[type.small, styles.progressHint]}>
+									{total > 0 ? `${Math.round((done / total) * 100)}% siap` : "Belum ada data"}
+								</Text>
+							</View>
+							<View style={styles.trackerTrack}>
+								<View
+									style={[
+										styles.trackerFill,
+										{ width: total > 0 ? `${Math.min((done / total) * 100, 100)}%` : "0%" },
+									]}
+								/>
+							</View>
+						</View>
+					</Card>
+				</FadeIn>
 
 				{!ready ? (
 					<View style={styles.loadingRow}>
@@ -270,7 +287,7 @@ export default function PertanyaanDokterScreen() {
 				) : null}
 
 				{ready && total === 0 ? (
-					<Card style={styles.progressCard}>
+					<Card style={styles.emptyCard}>
 						<Text style={[type.body, styles.emptyText]}>
 							Belum ada saran pertanyaan. Selesaikan satu sesi dulu, atau
 							tambahkan pertanyaanmu sendiri di bawah.
@@ -291,6 +308,7 @@ export default function PertanyaanDokterScreen() {
 								{group.items.map((item, index) => {
 									const active = checked[item.id];
 									const last = index === group.items.length - 1;
+									const isAutoSuggestion = item.id.startsWith("s-");
 									return (
 										<Pressable
 											key={item.id}
@@ -300,6 +318,7 @@ export default function PertanyaanDokterScreen() {
 											onPress={() => toggle(item.id)}
 											style={({ pressed }) => [
 												styles.item,
+												active && styles.itemChecked,
 												!last && styles.itemDivider,
 												pressed && styles.pressed,
 											]}
@@ -319,6 +338,12 @@ export default function PertanyaanDokterScreen() {
 												) : null}
 											</View>
 											<View style={styles.itemBody}>
+												{isAutoSuggestion ? (
+													<View style={styles.tagBadge}>
+														<Icon name="sparkles" size={12} color={colors.primary} />
+														<Text style={[type.small, styles.tagText]}>Saran dari hasil sesi</Text>
+													</View>
+												) : null}
 												<Text
 													style={[
 														type.body,
@@ -342,24 +367,32 @@ export default function PertanyaanDokterScreen() {
 					</FadeIn>
 				))}
 
-				<View style={styles.addRow}>
-					<View style={styles.addField}>
-						<TextField
-							label="Pertanyaan baru"
-							value={draft}
-							onChangeText={setDraft}
-							placeholder="Tulis hal yang ingin ditanyakan"
-							returnKeyType="done"
-							onSubmitEditing={addCustom}
-						/>
-					</View>
-					<Button
-						label="Tambah"
-						onPress={addCustom}
-						disabled={draft.trim().length === 0}
-						style={styles.addButton}
-					/>
-				</View>
+				<FadeIn delay={200}>
+					<Card style={styles.addCard}>
+						<View style={styles.addHeader}>
+							<Icon name="heart" size={18} color={colors.primary} />
+							<Text style={[type.bodyStrong, styles.addTitle]}>Tambah Pertanyaan Sendiri</Text>
+						</View>
+						<View style={styles.addRow}>
+							<View style={styles.addField}>
+								<TextField
+									label=""
+									value={draft}
+									onChangeText={setDraft}
+									placeholder="Tulis hal spesifik yang ingin ditanyakan…"
+									returnKeyType="done"
+									onSubmitEditing={addCustom}
+								/>
+							</View>
+							<Button
+								label="Tambah"
+								onPress={addCustom}
+								disabled={draft.trim().length === 0}
+								style={styles.addButton}
+							/>
+						</View>
+					</Card>
+				</FadeIn>
 
 				<Pressable
 					accessibilityRole="button"
@@ -367,9 +400,11 @@ export default function PertanyaanDokterScreen() {
 					onPress={() => router.push("/laporan-dokter")}
 					style={({ pressed }) => [styles.link, pressed && styles.pressed]}
 				>
-					<Icon name="doc" size={20} color={colors.primary} />
+					<View style={styles.linkIconCircle}>
+						<Icon name="doc" size={18} color={colors.primary} />
+					</View>
 					<Text style={[type.bodyStrong, styles.linkText]}>
-						Buka laporan untuk dokter
+						Lihat Rekap Laporan untuk Dokter
 					</Text>
 					<Icon name="chevron" size={18} color={colors.primary} />
 				</Pressable>
@@ -395,24 +430,56 @@ const styles = StyleSheet.create({
 		paddingHorizontal: layout.screenPadding,
 		paddingBottom: spacing.xxxl,
 	},
+	topCard: {
+		padding: 16,
+		marginBottom: spacing.xl,
+	},
+	topRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 14,
+	},
+	topText: {
+		flex: 1,
+	},
+	topTitle: {
+		color: colors.textPrimary,
+		fontSize: 16,
+	},
 	intro: {
 		color: colors.textSecondary,
-		marginBottom: 16,
+		marginTop: 4,
+		lineHeight: 18,
 	},
-	progressCard: {
-		marginBottom: spacing.xxl,
+	trackerWrap: {
+		marginTop: 14,
+		paddingTop: 12,
+		borderTopWidth: 1,
+		borderTopColor: colors.border,
+		gap: 6,
 	},
-	progressRow: {
+	trackerRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		justifyContent: "space-between",
 	},
+	trackerTrack: {
+		height: 6,
+		borderRadius: 3,
+		backgroundColor: colors.surfaceWarm,
+		overflow: "hidden",
+	},
+	trackerFill: {
+		height: "100%",
+		borderRadius: 3,
+		backgroundColor: colors.primary,
+	},
 	heroMascot: {
 		alignSelf: "center",
-		marginBottom: 12,
 	},
 	progressValue: {
-		color: colors.primary,
+		color: colors.primaryDark,
+		fontSize: 14,
 	},
 	progressHint: {
 		color: colors.textSecondary,
@@ -421,21 +488,39 @@ const styles = StyleSheet.create({
 		paddingVertical: 24,
 		alignItems: "center",
 	},
+	emptyCard: {
+		padding: 16,
+		marginBottom: 16,
+	},
 	emptyText: {
 		color: colors.textSecondary,
+		textAlign: "center",
+	},
+	addCard: {
+		padding: 16,
+		marginTop: spacing.lg,
+		marginBottom: spacing.xl,
+	},
+	addHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginBottom: 8,
+	},
+	addTitle: {
+		color: colors.textPrimary,
+		fontSize: 15,
 	},
 	addRow: {
 		flexDirection: "row",
-		alignItems: "flex-start",
+		alignItems: "flex-end",
 		gap: 10,
-		marginTop: spacing.xxl,
-		marginBottom: spacing.lg,
 	},
 	addField: {
 		flex: 1,
 	},
 	addButton: {
-		marginTop: 26,
+		marginBottom: 18,
 	},
 	group: {
 		marginBottom: layout.sectionGap,
@@ -459,19 +544,41 @@ const styles = StyleSheet.create({
 		gap: 12,
 		paddingVertical: 16,
 	},
+	itemChecked: {
+		backgroundColor: colors.surfaceWarm,
+		marginHorizontal: -spacing.lg,
+		paddingHorizontal: spacing.lg,
+	},
 	itemDivider: {
 		borderBottomWidth: 1,
 		borderBottomColor: colors.border,
 	},
+	tagBadge: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
+		alignSelf: "flex-start",
+		backgroundColor: colors.primarySoft,
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+		borderRadius: radii.pill,
+		marginBottom: 6,
+	},
+	tagText: {
+		color: colors.primaryDark,
+		fontWeight: "700",
+		fontSize: 11,
+	},
 	checkbox: {
 		width: 26,
 		height: 26,
-		borderRadius: 8,
+		borderRadius: 13,
 		borderWidth: 2,
 		borderColor: colors.borderStrong,
 		alignItems: "center",
 		justifyContent: "center",
 		marginTop: 1,
+		backgroundColor: colors.surface,
 	},
 	checkboxActive: {
 		backgroundColor: colors.primary,
@@ -482,9 +589,11 @@ const styles = StyleSheet.create({
 	},
 	itemQuestion: {
 		color: colors.textPrimary,
+		lineHeight: 22,
 	},
 	itemQuestionActive: {
 		color: colors.textSecondary,
+		textDecorationLine: "line-through",
 	},
 	itemNote: {
 		color: colors.textSecondary,
@@ -493,15 +602,26 @@ const styles = StyleSheet.create({
 	link: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 10,
-		paddingVertical: 16,
-		paddingHorizontal: 18,
-		borderRadius: radii.cardSmall,
+		gap: 12,
+		paddingVertical: 14,
+		paddingHorizontal: 16,
 		backgroundColor: colors.surface,
-		marginTop: spacing.sm,
+		borderRadius: radii.cardSmall,
+		borderWidth: 1,
+		borderColor: colors.border,
+		marginBottom: spacing.xxl,
+		...shadows.card,
+	},
+	linkIconCircle: {
+		width: 36,
+		height: 36,
+		borderRadius: 18,
+		backgroundColor: colors.primarySoft,
+		alignItems: "center",
+		justifyContent: "center",
 	},
 	linkText: {
-		color: colors.primary,
+		color: colors.textPrimary,
 		flex: 1,
 	},
 	note: {

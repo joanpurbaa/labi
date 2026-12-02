@@ -8,11 +8,10 @@ import type { PhotoKey } from "../components/photo/photoRegistry";
 import { Mascot } from "../components/mascot/Mascot";
 import { Card } from "../components/ui/Card";
 import { FadeIn } from "../components/ui/FadeIn";
+import { StatusChip } from "../components/ui/StatusChip";
 import {
 	colors,
 	layout,
-	radii,
-
 	spacing,
 	type,
 } from "../constants/theme";
@@ -74,24 +73,39 @@ export default function PanduanScreen() {
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
 			>
-				<Text style={[type.body, styles.intro]}>
-					Cara sederhana menemani percakapan sehari-hari bersama lansia.
-				</Text>
+				<FadeIn>
+					<Card variant="hero" style={styles.heroCard}>
+						<View style={styles.heroRow}>
+							<Mascot
+								expression="menenangkan"
+								size={80}
+								decorative
+								style={styles.heroMascot}
+							/>
+							<View style={styles.heroText}>
+								<Text style={[type.bodyStrong, styles.heroTitle]}>
+									Panduan Kasih Pendamping
+								</Text>
+								<Text style={[type.body, styles.heroSub]}>
+									Cara sederhana menemani percakapan sehari-hari bersama lansia dengan santai, sabar, dan penuh kehangatan.
+								</Text>
+							</View>
+						</View>
+					</Card>
+				</FadeIn>
 
-				<Mascot
-					expression="menenangkan"
-					size={96}
-					decorative
-					style={styles.introMascot}
-				/>
+				<View style={styles.sectionHeader}>
+					<Icon name="book" size={18} color={colors.primary} />
+					<Text style={[type.h3, styles.sectionTitle]}>Tips Percakapan</Text>
+				</View>
 
 				{ARTICLES.map((article, index) => (
-					<FadeIn key={article.id} delay={index * 60}>
+					<FadeIn key={article.id} delay={index * 50}>
 						<Card style={styles.articleCard}>
 							<View style={styles.articleRow}>
 								{article.photo ? (
 									<View style={styles.thumb}>
-										<Photo photo={article.photo} radius="sm" height={80} />
+										<Photo photo={article.photo} radius="sm" height={88} />
 									</View>
 								) : (
 									<View style={styles.thumbPlaceholder}>
@@ -99,6 +113,11 @@ export default function PanduanScreen() {
 									</View>
 								)}
 								<View style={styles.articleBody}>
+									{article.companionOnly ? (
+										<View style={styles.companionBadge}>
+											<StatusChip tone="watch" label="Khusus Pendamping" />
+										</View>
+									) : null}
 									<Text style={[type.bodyStrong, styles.articleTitle]}>
 										{article.title}
 									</Text>
@@ -112,30 +131,34 @@ export default function PanduanScreen() {
 				))}
 
 				<View style={styles.section}>
-					<Text style={[type.h3, styles.sectionTitle]}>
-						Ide kegiatan untuk diobrolkan
-					</Text>
+					<View style={styles.sectionHeader}>
+						<Icon name="sparkles" size={18} color={colors.primary} />
+						<Text style={[type.h3, styles.sectionTitle]}>
+							Ide kegiatan untuk diobrolkan
+						</Text>
+					</View>
 					<View style={styles.hobbyRow}>
 						{HOBBY_TILES.map((tile) => (
-							<View key={tile.label} style={styles.hobbyItem}>
+							<Card key={tile.label} style={styles.hobbyCard}>
 								<View style={styles.hobbyThumb}>
-									<Photo photo={tile.photo} radius="sm" height={72} label />
+									<Photo photo={tile.photo} radius="sm" height={80} label />
 								</View>
-								<Text style={[type.small, styles.hobbyLabel]}>
+								<Text style={[type.bodyStrong, styles.hobbyLabel]}>
 									{tile.label}
 								</Text>
-							</View>
+							</Card>
 						))}
 					</View>
 				</View>
 
-				<View style={styles.note}>
-					<Icon name="info" size={16} color={colors.textSecondary} />
-					<Text style={[type.small, styles.noteText]}>
-						Panduan ini bersifat umum. Ikuti anjuran dokter untuk kebutuhan
-						khusus.
-					</Text>
-				</View>
+				<Card variant="warm" style={styles.reminderCard}>
+					<View style={styles.reminderRow}>
+						<Icon name="heart" size={20} color={colors.primary} />
+						<Text style={[type.body, styles.reminderText]}>
+							Panduan ini membantu membangun kebersamaan yang hangat. Untuk anjuran medis dan penanganan khusus, selalu konsultasikan dengan dokter atau terapis wicara.
+						</Text>
+					</View>
+				</Card>
 			</ScrollView>
 		</SafeAreaView>
 	);
@@ -148,18 +171,45 @@ const styles = StyleSheet.create({
 	},
 	content: {
 		paddingHorizontal: layout.screenPadding,
+		paddingTop: spacing.xs,
 		paddingBottom: spacing.xxxl,
 	},
-	intro: {
-		color: colors.textSecondary,
-		marginBottom: 16,
+	heroCard: {
+		padding: 16,
+		marginBottom: spacing.xl,
 	},
-	introMascot: {
+	heroRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 14,
+	},
+	heroMascot: {
 		alignSelf: "center",
-		marginBottom: 16,
+	},
+	heroText: {
+		flex: 1,
+	},
+	heroTitle: {
+		color: colors.textPrimary,
+		fontSize: 17,
+	},
+	heroSub: {
+		color: colors.textSecondary,
+		marginTop: 4,
+		lineHeight: 20,
+	},
+	sectionHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginBottom: 12,
+	},
+	sectionTitle: {
+		color: colors.textPrimary,
 	},
 	articleCard: {
 		marginBottom: 12,
+		padding: 14,
 	},
 	articleRow: {
 		flexDirection: "row",
@@ -167,12 +217,12 @@ const styles = StyleSheet.create({
 		gap: 14,
 	},
 	thumb: {
-		width: 80,
+		width: 88,
 		flexShrink: 0,
 	},
 	thumbPlaceholder: {
-		width: 80,
-		height: 80,
+		width: 88,
+		height: 88,
 		borderRadius: 16,
 		backgroundColor: colors.primarySoft,
 		alignItems: "center",
@@ -182,50 +232,53 @@ const styles = StyleSheet.create({
 	articleBody: {
 		flex: 1,
 	},
+	companionBadge: {
+		marginBottom: 4,
+		alignSelf: "flex-start",
+	},
 	articleTitle: {
 		color: colors.textPrimary,
+		fontSize: 16,
 	},
 	articleText: {
 		color: colors.textSecondary,
 		marginTop: 4,
+		lineHeight: 20,
 	},
 	section: {
-		marginTop: spacing.xxl,
-	},
-	sectionTitle: {
-		color: colors.textPrimary,
-		marginBottom: 14,
+		marginTop: spacing.xl,
 	},
 	hobbyRow: {
 		flexDirection: "row",
 		gap: 12,
 	},
-	hobbyItem: {
+	hobbyCard: {
 		flex: 1,
+		padding: 12,
 		alignItems: "center",
-		minWidth: 0,
 	},
 	hobbyThumb: {
-		width: 72,
+		width: "100%",
 		alignSelf: "center",
 	},
 	hobbyLabel: {
-		color: colors.textSecondary,
+		color: colors.textPrimary,
 		marginTop: 8,
 		textAlign: "center",
 	},
-	note: {
-		flexDirection: "row",
-		alignItems: "flex-start",
-		gap: 8,
-		marginTop: 24,
-		padding: 14,
-		borderRadius: radii.cardSmall,
-		backgroundColor: colors.surface,
+	reminderCard: {
+		marginTop: spacing.xl,
+		padding: 16,
 	},
-	noteText: {
+	reminderRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+	},
+	reminderText: {
 		color: colors.textSecondary,
-		flexShrink: 1,
+		flex: 1,
+		lineHeight: 20,
 	},
 	pressed: {
 		opacity: 0.7,

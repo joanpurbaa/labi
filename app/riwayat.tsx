@@ -35,7 +35,7 @@ const PAGE_SIZE = 20;
 function ContextChip({ icon, label }: { icon: IconName; label: string }) {
 	return (
 		<View style={styles.contextChip}>
-			<Icon name={icon} size={14} color={colors.textSecondary} />
+			<Icon name={icon} size={14} color={colors.primaryDark} />
 			<Text style={[type.small, styles.contextText]}>{label}</Text>
 		</View>
 	);
@@ -241,6 +241,7 @@ const styles = StyleSheet.create({
 	},
 	sessionCard: {
 		marginBottom: 12,
+		padding: 16,
 	},
 	sessionTop: {
 		flexDirection: "row",
@@ -255,32 +256,40 @@ const styles = StyleSheet.create({
 	sessionEnd: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 6,
+		gap: 8,
 	},
 	sessionWhen: {
 		color: colors.textPrimary,
+		fontSize: 16,
 	},
 	sessionStory: {
 		color: colors.textSecondary,
-		marginTop: 2,
+		marginTop: 3,
 	},
 	chipRow: {
 		flexDirection: "row",
 		flexWrap: "wrap",
 		gap: 8,
-		marginTop: 14,
+		marginTop: 12,
+		paddingTop: 10,
+		borderTopWidth: 1,
+		borderTopColor: colors.border,
 	},
 	contextChip: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 6,
-		paddingVertical: 6,
-		paddingHorizontal: 12,
-		borderRadius: 999,
-		backgroundColor: colors.primarySoft,
+		paddingVertical: 5,
+		paddingHorizontal: 10,
+		borderRadius: radii.pill,
+		backgroundColor: colors.surfaceWarm,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
 	contextText: {
-		color: colors.textSecondary,
+		color: colors.textPrimary,
+		fontWeight: "600",
+		fontSize: 12,
 	},
 	note: {
 		flexDirection: "row",
@@ -290,6 +299,8 @@ const styles = StyleSheet.create({
 		padding: 14,
 		borderRadius: radii.cardSmall,
 		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
 	loadMore: {
 		marginTop: 12,

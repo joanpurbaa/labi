@@ -296,6 +296,7 @@ export function useAnalysisPolling({
 
 	useEffect(() => {
 		if (autoResume) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect
 			void resume();
 		}
 	}, [autoResume, resume]);

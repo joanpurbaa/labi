@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ChoiceGroup } from "../components/ChoiceGroup";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { Mascot } from "../components/mascot/Mascot";
 import { Button } from "../components/ui/Button";
 import { FadeIn } from "../components/ui/FadeIn";
@@ -20,6 +20,7 @@ import {
 	colors,
 	layout,
 	radii,
+	shadows,
 	spacing,
 	type,
 } from "../constants/theme";
@@ -64,11 +65,30 @@ const STEPS = [
 	},
 ] as const;
 
-function FieldLabel({ children, hint }: { children: string; hint?: string }) {
+function FieldLabel({
+	children,
+	hint,
+	icon,
+}: {
+	children: string;
+	hint?: string;
+	icon?: IconName;
+}) {
 	return (
 		<View style={styles.fieldLabelRow}>
-			<Text style={[type.label, styles.fieldLabel]}>{children}</Text>
-			{hint ? <Text style={[type.small, styles.fieldHint]}>{hint}</Text> : null}
+			<View style={styles.fieldLabelLeft}>
+				{icon ? (
+					<View style={styles.fieldLabelIcon}>
+						<Icon name={icon} size={16} color={colors.primary} />
+					</View>
+				) : null}
+				<Text style={[type.label, styles.fieldLabel]}>{children}</Text>
+			</View>
+			{hint ? (
+				<View style={styles.fieldHintBadge}>
+					<Text style={[type.small, styles.fieldHint]}>{hint}</Text>
+				</View>
+			) : null}
 		</View>
 	);
 }
@@ -222,7 +242,7 @@ export default function PersonalizationScreen() {
 				returnKeyType="next"
 			/>
 
-			<FieldLabel hint="opsional">Rentang usia</FieldLabel>
+			<FieldLabel icon="calendar" hint="opsional">Rentang usia</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					options={AGE_RANGE_OPTIONS}
@@ -231,7 +251,7 @@ export default function PersonalizationScreen() {
 				/>
 			</View>
 
-			<FieldLabel hint="opsional">Bahasa utama</FieldLabel>
+			<FieldLabel icon="brand" hint="opsional">Bahasa utama</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					options={LANGUAGE_OPTIONS}
@@ -244,7 +264,7 @@ export default function PersonalizationScreen() {
 
 	const renderCommunicationStep = () => (
 		<>
-			<FieldLabel>Tujuan komunikasi</FieldLabel>
+			<FieldLabel icon="sparkles">Tujuan komunikasi</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					multi
@@ -256,7 +276,7 @@ export default function PersonalizationScreen() {
 				/>
 			</View>
 
-			<FieldLabel>Preferensi instruksi</FieldLabel>
+			<FieldLabel icon="doc">Preferensi instruksi</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					options={INSTRUCTION_OPTIONS}
@@ -273,7 +293,7 @@ export default function PersonalizationScreen() {
 
 	const renderPreferencesStep = () => (
 		<>
-			<FieldLabel>Durasi sesi yang disukai</FieldLabel>
+			<FieldLabel icon="clock">Durasi sesi yang disukai</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					options={DURATION_OPTIONS}
@@ -286,7 +306,7 @@ export default function PersonalizationScreen() {
 				/>
 			</View>
 
-			<FieldLabel>Topik percakapan</FieldLabel>
+			<FieldLabel icon="book">Topik percakapan</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					multi
@@ -298,7 +318,7 @@ export default function PersonalizationScreen() {
 				/>
 			</View>
 
-			<FieldLabel>Mode latihan</FieldLabel>
+			<FieldLabel icon="heart">Mode latihan</FieldLabel>
 			<View style={styles.group}>
 				<ChoiceGroup
 					options={MODE_OPTIONS}
@@ -373,9 +393,11 @@ export default function PersonalizationScreen() {
 						/>
 					</View>
 
-					<Text style={[type.small, styles.stepLabel]}>
-						Langkah {step + 1} dari {STEPS.length}
-					</Text>
+					<View style={styles.stepBadge}>
+						<Text style={[type.small, styles.stepBadgeText]}>
+							LANGKAH {step + 1} DARI {STEPS.length}
+						</Text>
+					</View>
 					<View style={styles.progress}>
 						{STEPS.map((entry, index) => (
 							<View
@@ -476,14 +498,25 @@ const styles = StyleSheet.create({
 	onboardingMascot: {
 		marginLeft: "auto",
 	},
-	stepLabel: {
-		color: colors.textSecondary,
+	stepBadge: {
+		alignSelf: "flex-start",
 		marginTop: spacing.xl,
+		paddingHorizontal: 10,
+		paddingVertical: 4,
+		borderRadius: radii.xs,
+		backgroundColor: colors.primarySoft,
+		borderWidth: 1,
+		borderColor: colors.border,
+	},
+	stepBadgeText: {
+		color: colors.primary,
+		fontWeight: "700",
+		letterSpacing: 0.5,
 	},
 	progress: {
 		flexDirection: "row",
 		gap: 6,
-		marginTop: 8,
+		marginTop: 10,
 	},
 	progressSegment: {
 		flex: 1,
@@ -510,9 +543,11 @@ const styles = StyleSheet.create({
 	note: {
 		flexDirection: "row",
 		alignItems: "flex-start",
-		gap: 10,
+		gap: 12,
 		backgroundColor: colors.primarySoft,
 		borderRadius: radii.cardSmall,
+		borderWidth: 1,
+		borderColor: colors.border,
 		padding: 16,
 		marginBottom: spacing.xl,
 	},
@@ -526,8 +561,29 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		marginBottom: 10,
 	},
+	fieldLabelLeft: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	fieldLabelIcon: {
+		width: 28,
+		height: 28,
+		borderRadius: 14,
+		backgroundColor: colors.primarySoft,
+		alignItems: "center",
+		justifyContent: "center",
+	},
 	fieldLabel: {
 		color: colors.textPrimary,
+	},
+	fieldHintBadge: {
+		paddingHorizontal: 8,
+		paddingVertical: 2,
+		borderRadius: radii.xs,
+		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
 	fieldHint: {
 		color: colors.textSecondary,
@@ -538,8 +594,11 @@ const styles = StyleSheet.create({
 	infoCard: {
 		backgroundColor: colors.surface,
 		borderRadius: radii.cardSmall,
+		borderWidth: 1,
+		borderColor: colors.border,
 		padding: 18,
 		marginBottom: spacing.xl,
+		...shadows.card,
 	},
 	infoText: {
 		color: colors.textPrimary,
@@ -547,11 +606,14 @@ const styles = StyleSheet.create({
 	checkRow: {
 		flexDirection: "row",
 		alignItems: "flex-start",
-		gap: 12,
+		gap: 14,
 		backgroundColor: colors.surface,
 		borderRadius: radii.cardSmall,
-		padding: 16,
+		borderWidth: 1.5,
+		borderColor: colors.border,
+		padding: 18,
 		minHeight: 56,
+		...shadows.card,
 	},
 	checkRowPressed: {
 		opacity: 0.8,

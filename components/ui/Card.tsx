@@ -50,10 +50,13 @@ const styles = StyleSheet.create({
 	base: {
 		borderRadius: radii.card,
 		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
 		overflow: "hidden",
 	},
 	hero: {
 		backgroundColor: colors.surfaceWarm,
+		borderColor: colors.borderStrong,
 	},
 	pad: {
 		padding: spacing.xl,

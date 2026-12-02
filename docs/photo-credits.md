@@ -1,7 +1,7 @@
 # Kredit & Lisensi Foto
 
-Semua foto di `assets/photos/` berasal dari berkas yang disediakan pengguna di
-`assets/image/` dan **belum diverifikasi** asal, lisensi, maupun izin modelnya.
+Semua foto di `assets/photos/` berasal dari berkas yang disediakan di
+`assets/photos-src/` dan **belum diverifikasi** asal, lisensi, maupun izin modelnya.
 Isi kolom **Sumber**, **Lisensi**, dan **Izin model** sengaja dibiarkan `TODO`
 agar tidak ada klaim yang tidak benar. Lengkapi sebelum aplikasi dirilis publik.
 

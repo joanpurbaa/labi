@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
+	cancelAnimation,
 	useAnimatedStyle,
 	useReducedMotion,
 	useSharedValue,
@@ -26,11 +27,14 @@ export function CollapsibleSection({
 }: CollapsibleSectionProps) {
 	const reduceMotion = useReducedMotion();
 	const rotation = useSharedValue(expanded ? 1 : 0);
-	rotation.value = reduceMotion
-		? expanded
-			? 1
-			: 0
-		: withTiming(expanded ? 1 : 0, { duration: 200 });
+	useEffect(() => {
+		rotation.value = reduceMotion
+			? expanded
+				? 1
+				: 0
+			: withTiming(expanded ? 1 : 0, { duration: 200 });
+		return () => cancelAnimation(rotation);
+	}, [expanded, reduceMotion, rotation]);
 	const chevronStyle = useAnimatedStyle(() => ({
 		transform: [{ rotate: `${rotation.value * 90}deg` }],
 	}));

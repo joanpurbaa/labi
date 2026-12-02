@@ -14,6 +14,8 @@ import { Icon } from "../components/Icon";
 import { AppHeader } from "../components/ui/AppHeader";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
+import { FadeIn } from "../components/ui/FadeIn";
+import { IconBadge } from "../components/ui/IconBadge";
 import { StatusChip } from "../components/ui/StatusChip";
 import {
 	colors,
@@ -226,6 +228,8 @@ export default function SesiNilaiScreen() {
 	const hasSuggestions = Object.keys(suggestions).length > 0;
 
 	const loading = story === null && error === null;
+	const metCount = Object.values(statuses).filter((s) => s === "met").length;
+	const totalIus = story?.ius.length ?? 0;
 
 	return (
 		<SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
@@ -235,15 +239,36 @@ export default function SesiNilaiScreen() {
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
 			>
-				<Text style={[type.body, styles.intro]}>
-					Periksa bersama bagian cerita yang sudah diingat. Saran ini bisa diubah kapan saja.
-				</Text>
+				{story ? (
+					<FadeIn>
+						<Card variant="warm" style={styles.summaryCard}>
+							<View style={styles.summaryRow}>
+								<View style={styles.summaryBadge}>
+									<Icon name="check" size={16} color={colors.primary} />
+									<Text style={[type.bodyStrong, styles.summaryTitle]}>
+										{metCount} dari {totalIus} Bagian Diingat
+									</Text>
+								</View>
+								<Text style={[type.small, styles.summaryHint]}>
+									Periksa & sesuaikan hasil transkrip AI
+								</Text>
+							</View>
+						</Card>
+					</FadeIn>
+				) : null}
 
 				{transcript ? (
-					<Card style={styles.transcriptCard}>
-						<Text style={[type.bodyStrong, styles.iuTitle]}>Cerita yang terdengar</Text>
-						<Text style={[type.body, styles.transcriptText]}>{transcript.text}</Text>
-					</Card>
+					<FadeIn delay={60}>
+						<Card style={styles.transcriptCard}>
+							<View style={styles.transcriptHeader}>
+								<IconBadge icon="mic" tone="primary" size={32} />
+								<Text style={[type.bodyStrong, styles.transcriptTitle]}>
+									Cerita yang terdengar
+								</Text>
+							</View>
+							<Text style={[type.body, styles.transcriptText]}>{transcript.text}</Text>
+						</Card>
+					</FadeIn>
 				) : null}
 
 				{error ? (
@@ -260,26 +285,47 @@ export default function SesiNilaiScreen() {
 				) : null}
 
 				{story
-					? story.ius.map((iu) => {
+					? story.ius.map((iu, index) => {
 						const selected = toBinaryStatus(statuses[iu.id] ?? "not_met");
 						const aiUnsure = suggestions[iu.id]?.suggested_status === "unclear";
+						const isMet = selected === "met";
 						return (
-							<View key={iu.id}>
-								<Card style={styles.iuCard}>
-									<Text style={[type.bodyStrong, styles.iuTitle]}>
-										{iu.description}
-									</Text>
+							<FadeIn key={iu.id} delay={(index + 2) * 40}>
+								<Card style={[
+									styles.iuCard,
+									isMet ? styles.iuCardMet : styles.iuCardNotMet,
+								]}>
+									<View style={styles.iuHeaderRow}>
+										<View style={[styles.iuIndexBadge, isMet ? styles.indexMet : styles.indexNotMet]}>
+											<Text style={[type.small, styles.indexText]}>{index + 1}</Text>
+										</View>
+										<Text style={[type.bodyStrong, styles.iuTitle]}>
+											{iu.description}
+										</Text>
+									</View>
+
 									{aiUnsure && !changedIds.includes(iu.id) ? (
 										<View style={styles.unsureRow}>
-											<StatusChip tone="watch" label="AI ragu-ragu, silakan cek" />
+											<StatusChip tone="watch" label="AI ragu-ragu · Mohon cek" />
 										</View>
 									) : null}
+
 									{suggestions[iu.id] && !changedIds.includes(iu.id) ? (
-										<Text style={[type.small, styles.suggestionLabel]}>Saran otomatis</Text>
+										<View style={styles.suggestionTagRow}>
+											<Icon name="sparkles" size={13} color={colors.primary} />
+											<Text style={[type.small, styles.suggestionLabel]}>Saran otomatis</Text>
+										</View>
 									) : null}
+
 									{suggestions[iu.id]?.evidence_quote ? (
-										<Text style={[type.small, styles.evidence]}>{`“${suggestions[iu.id].evidence_quote}”`}</Text>
+										<View style={styles.evidenceWrap}>
+											<Icon name="waveform" size={14} color={colors.primary} />
+											<Text style={[type.small, styles.evidence]}>
+												“{suggestions[iu.id].evidence_quote}”
+											</Text>
+										</View>
 									) : null}
+
 									<View style={styles.options}>
 										{STATUS_OPTIONS.map((option) => {
 											const active = selected === option.value;
@@ -292,25 +338,34 @@ export default function SesiNilaiScreen() {
 													style={[
 														styles.option,
 														active
-															? { backgroundColor: option.bg }
+															? { backgroundColor: option.bg, borderColor: option.fg }
 															: styles.optionIdle,
 													]}
 												>
-													<Text
-														style={[
-															type.small,
-															styles.optionText,
-															active ? { color: option.fg } : null,
-														]}
-													>
-														{option.label}
-													</Text>
+													<View style={styles.optionContent}>
+														{active ? (
+															<Icon
+																name={option.value === "met" ? "check" : "info"}
+																size={16}
+																color={option.fg}
+															/>
+														) : null}
+														<Text
+															style={[
+																type.bodyStrong,
+																styles.optionText,
+																active ? { color: option.fg } : null,
+															]}
+														>
+															{option.label}
+														</Text>
+													</View>
 												</Pressable>
 											);
 										})}
 									</View>
 								</Card>
-							</View>
+							</FadeIn>
 						);
 					})
 					: null}
@@ -321,6 +376,7 @@ export default function SesiNilaiScreen() {
 					<Button
 						label={draftSaved && changedIds.length === 0 ? "Saran otomatis tersimpan" : "Gunakan saran otomatis"}
 						variant="secondary"
+						icon="sparkles"
 						fullWidth
 						disabled={saving}
 						onPress={acceptSuggestions}
@@ -329,19 +385,21 @@ export default function SesiNilaiScreen() {
 				) : null}
 
 				<Button
-					label={saving ? "Menyimpan…" : "Simpan perubahan"}
-					fullWidth
-					loading={saving}
-					disabled={story === null || saving}
-					onPress={saveDraft}
-				/>
-
-				<Button
-					label="Kunci sesi"
+					label="Kunci sesi & simpan hasil"
+					size="large"
+					icon="check"
 					fullWidth
 					loading={saving}
 					disabled={story === null || saving}
 					onPress={complete}
+				/>
+
+				<Button
+					label={saving ? "Menyimpan…" : "Simpan draf (Lanjut nanti)"}
+					variant="ghost"
+					fullWidth
+					disabled={story === null || saving}
+					onPress={saveDraft}
 				/>
 			</View>
 		</SafeAreaView>
@@ -361,52 +419,142 @@ const styles = StyleSheet.create({
 		color: colors.textSecondary,
 		marginBottom: spacing.lg,
 	},
+	summaryCard: {
+		marginBottom: 16,
+		padding: 14,
+	},
+	summaryRow: {
+		gap: 4,
+	},
+	summaryBadge: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	summaryTitle: {
+		color: colors.primaryDark,
+		fontSize: 16,
+	},
+	summaryHint: {
+		color: colors.textSecondary,
+	},
 	transcriptCard: {
 		marginBottom: spacing.lg,
+		padding: 16,
+	},
+	transcriptHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		marginBottom: 8,
+	},
+	transcriptTitle: {
+		color: colors.textPrimary,
+		fontSize: 15,
 	},
 	transcriptText: {
 		color: colors.textSecondary,
-		marginTop: spacing.sm,
+		lineHeight: 22,
 	},
 	iuCard: {
 		marginBottom: 12,
+		padding: 16,
+		borderLeftWidth: 4,
+	},
+	iuCardMet: {
+		borderLeftColor: colors.leaf,
+	},
+	iuCardNotMet: {
+		borderLeftColor: colors.danger,
+	},
+	iuHeaderRow: {
+		flexDirection: "row",
+		alignItems: "flex-start",
+		gap: 10,
+	},
+	iuIndexBadge: {
+		width: 24,
+		height: 24,
+		borderRadius: 12,
+		alignItems: "center",
+		justifyContent: "center",
+		marginTop: 1,
+	},
+	indexMet: {
+		backgroundColor: colors.leafSoft,
+	},
+	indexNotMet: {
+		backgroundColor: colors.dangerSoft,
+	},
+	indexText: {
+		color: colors.textPrimary,
+		fontWeight: "700",
+		fontSize: 12,
+	},
+	iuTitle: {
+		color: colors.textPrimary,
+		flex: 1,
+		fontSize: 15,
+		lineHeight: 21,
 	},
 	unsureRow: {
 		alignItems: "flex-start",
 		marginTop: 8,
+		marginLeft: 34,
 	},
-	iuTitle: {
-		color: colors.textPrimary,
+	suggestionTagRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		marginTop: 6,
+		marginLeft: 34,
 	},
 	suggestionLabel: {
 		color: colors.primary,
-		marginTop: 5,
+		fontWeight: "600",
+	},
+	evidenceWrap: {
+		flexDirection: "row",
+		alignItems: "flex-start",
+		gap: 8,
+		marginTop: 10,
+		marginLeft: 34,
+		padding: 10,
+		borderRadius: radii.sm,
+		backgroundColor: colors.surfaceWarm,
 	},
 	evidence: {
+		flex: 1,
 		color: colors.textSecondary,
 		fontStyle: "italic",
-		marginTop: 8,
+		lineHeight: 18,
 	},
 	options: {
 		flexDirection: "row",
-		gap: 8,
+		gap: 10,
 		marginTop: 14,
+		marginLeft: 34,
 	},
 	option: {
 		flex: 1,
-		paddingVertical: 12,
+		minHeight: 46,
 		borderRadius: radii.sm,
 		alignItems: "center",
 		justifyContent: "center",
+		borderWidth: 1.5,
+	},
+	optionContent: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
 	},
 	optionIdle: {
-		backgroundColor: colors.background,
-		borderWidth: 1,
-		borderColor: colors.border,
+		backgroundColor: colors.surface,
+		borderColor: colors.borderStrong,
 	},
 	optionText: {
 		color: colors.textSecondary,
-		fontWeight: "600",
+		fontSize: 14,
 	},
 	loading: {
 		paddingVertical: spacing.xxxl,

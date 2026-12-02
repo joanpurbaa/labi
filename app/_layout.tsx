@@ -1,9 +1,8 @@
-import {
-	PlusJakartaSans_800ExtraBold,
-	PlusJakartaSans_700Bold,
-	PlusJakartaSans_600SemiBold,
-	PlusJakartaSans_400Regular,
-} from "@expo-google-fonts/plus-jakarta-sans";
+import { Asset } from "expo-asset";
+import { PlusJakartaSans_400Regular } from "@expo-google-fonts/plus-jakarta-sans/400Regular";
+import { PlusJakartaSans_600SemiBold } from "@expo-google-fonts/plus-jakarta-sans/600SemiBold";
+import { PlusJakartaSans_700Bold } from "@expo-google-fonts/plus-jakarta-sans/700Bold";
+import { PlusJakartaSans_800ExtraBold } from "@expo-google-fonts/plus-jakarta-sans/800ExtraBold";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -69,6 +68,13 @@ export default function RootLayout() {
 
 	useEffect(() => {
 		loadHapticsPreference();
+		void Asset.loadAsync([
+			require("../assets/mascot/menyambut.webp"),
+			require("../assets/icons3d/studio-microphone.webp"),
+			require("../assets/icons3d/spiral-calendar.webp"),
+			require("../assets/icons3d/bar-chart.webp"),
+			require("../assets/icons3d/open-book.webp"),
+		]);
 	}, []);
 
 	if (!fontsLoaded) {

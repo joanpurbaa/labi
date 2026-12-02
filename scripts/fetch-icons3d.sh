@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Unduh Fluent Emoji 3D (MIT, microsoft/fluentui-emoji) ke assets/icons3d/.
-# Setiap PNG diperkecil agar <= ~30 KB. Menyalin LICENSE ke LICENSE-fluentui-emoji.txt.
+# Setiap berkas dikonversi ke WebP agar ringan (<= ~6 KB). Menyalin LICENSE ke LICENSE-fluentui-emoji.txt.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -26,29 +26,21 @@ ITEMS=(
   "locked|Locked|locked"
 )
 
-shrink() {
-  local src="$1" dst="$2"
-  local max=208
-  while [ "$max" -ge 48 ]; do
-    sips -Z "$max" -s format png "$src" --out "$dst" >/dev/null 2>&1
-    local size
-    size=$(stat -f%z "$dst")
-    if [ "$size" -le 30720 ]; then
-      return 0
-    fi
-    max=$((max - 32))
-  done
-}
-
 for item in "${ITEMS[@]}"; do
   IFS='|' read -r name folder base <<<"$item"
   enc="${folder// /%20}"
   url="${BASE}/assets/${enc}/3D/${base}_3d.png"
   tmp="${OUT}/${name}.raw.png"
-  dst="${OUT}/${name}.png"
+  dst="${OUT}/${name}.webp"
   echo "download ${name} <= ${folder}"
   curl -fsSL "$url" -o "$tmp"
-  shrink "$tmp" "$dst"
+  node -e "
+    const sharp = require('sharp');
+    sharp('${tmp}')
+      .resize({ width: 208, height: 208, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 90, effort: 6, alphaQuality: 100 })
+      .toFile('${dst}');
+  "
   rm -f "$tmp"
   printf "  %s -> %s bytes\n" "$name" "$(stat -f%z "$dst")"
 done

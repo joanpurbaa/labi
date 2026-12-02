@@ -9,7 +9,7 @@ import {
 	View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { IconName } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { AppHeader } from "../components/ui/AppHeader";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
@@ -250,13 +250,13 @@ export default function NotifikasiScreen() {
 							onPress={() => openItem(item)}
 							style={({ pressed }) => [pressed && styles.pressed]}
 						>
-							<Card style={styles.card}>
+							<Card style={[styles.card, item.unread && styles.cardUnread]}>
 								<View style={styles.row}>
-									<IconBadge icon={item.icon} tone={item.tone} />
+									<IconBadge icon={item.icon} tone={item.tone} size={42} />
 									<View style={styles.body}>
 										<View style={styles.titleRow}>
 											<Text
-												style={[type.bodyStrong, styles.title]}
+												style={[type.bodyStrong, styles.title, item.unread && styles.titleUnread]}
 												numberOfLines={1}
 											>
 												{item.title}
@@ -266,8 +266,12 @@ export default function NotifikasiScreen() {
 										<Text style={[type.body, styles.bodyText]}>
 											{item.body}
 										</Text>
-										<Text style={[type.small, styles.time]}>{item.time}</Text>
+										<View style={styles.metaRow}>
+											<Icon name="clock" size={13} color={colors.textSecondary} />
+											<Text style={[type.small, styles.time]}>{item.time}</Text>
+										</View>
 									</View>
+									<Icon name="chevron" size={18} color={colors.textSecondary} />
 								</View>
 							</Card>
 						</Pressable>
@@ -306,9 +310,16 @@ const styles = StyleSheet.create({
 	},
 	card: {
 		marginBottom: 12,
+		padding: 16,
+	},
+	cardUnread: {
+		borderLeftWidth: 4,
+		borderLeftColor: colors.primary,
+		backgroundColor: colors.surfaceWarm,
 	},
 	row: {
 		flexDirection: "row",
+		alignItems: "center",
 		gap: 14,
 	},
 	body: {
@@ -322,20 +333,30 @@ const styles = StyleSheet.create({
 	title: {
 		color: colors.textPrimary,
 		flexShrink: 1,
+		fontSize: 16,
+	},
+	titleUnread: {
+		color: colors.primaryDark,
 	},
 	dot: {
-		width: 9,
-		height: 9,
-		borderRadius: 5,
+		width: 8,
+		height: 8,
+		borderRadius: 4,
 		backgroundColor: colors.primary,
 	},
 	bodyText: {
 		color: colors.textSecondary,
 		marginTop: 4,
+		lineHeight: 20,
+	},
+	metaRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		marginTop: 8,
 	},
 	time: {
 		color: colors.textSecondary,
-		marginTop: 8,
 	},
 	pressed: {
 		opacity: 0.7,

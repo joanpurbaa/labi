@@ -10,11 +10,14 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon } from "../../components/Icon";
+import { Icon3D } from "../../components/icons/Icon3D";
+import { Mascot } from "../../components/mascot/Mascot";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { FadeIn } from "../../components/ui/FadeIn";
 import { IconBadge } from "../../components/ui/IconBadge";
 import { ProgressRing } from "../../components/ui/ProgressRing";
+import { StatusChip } from "../../components/ui/StatusChip";
 import {
 	colors,
 	layout,
@@ -132,16 +135,23 @@ export default function SesiScreen() {
 				showsVerticalScrollIndicator={false}
 			>
 				<FadeIn>
-					<Text style={[type.h2, styles.pageTitle]}>Sesi komunikasi</Text>
-					<Text style={[type.body, styles.pageSub]}>
-						Latihan berbicara bersama {survivorName}, kapan pun ia siap.
-					</Text>
+					<View style={styles.headerRow}>
+						<View style={styles.headerTextWrap}>
+							<Text style={[type.h2, styles.pageTitle]}>Sesi komunikasi</Text>
+							<Text style={[type.body, styles.pageSub]}>
+								Latihan bercerita bersama {survivorName}, kapan pun ia siap.
+							</Text>
+						</View>
+						<View style={styles.headerIconTile}>
+							<Icon3D name="studio-microphone" size={44} />
+						</View>
+					</View>
 				</FadeIn>
 
 				<FadeIn delay={60}>
 					<Card variant="hero" style={styles.heroCard}>
 						<View style={styles.heroTop}>
-							<ProgressRing progress={progress}>
+							<ProgressRing progress={progress} size={118}>
 								<Text style={[type.display, styles.ringValue]}>
 									{doneCount}
 								</Text>
@@ -150,17 +160,25 @@ export default function SesiScreen() {
 								</Text>
 							</ProgressRing>
 							<View style={styles.heroSide}>
+								<View style={styles.targetBadge}>
+									<Icon name="sparkles" size={14} color={colors.primary} />
+									<Text style={[type.small, styles.targetBadgeText]}>Target Mingguan</Text>
+								</View>
 								<Text style={[type.bodyStrong, styles.heroSideTitle]}>
-									Sesi selesai
+									{doneCount >= WEEKLY_TARGET
+										? "Target tercapai!"
+										: `${doneCount} dari ${WEEKLY_TARGET} sesi selesai`}
 								</Text>
 								<Text style={[type.small, styles.heroSideText]}>
-									{doneCount} dari {WEEKLY_TARGET} sesi mingguan sudah
-									tersimpan.
+									{doneCount >= WEEKLY_TARGET
+										? "Hebat! Rutinitas bercerita sudah terjaga minggu ini."
+										: `Butuh ${Math.max(WEEKLY_TARGET - doneCount, 0)} sesi lagi untuk menjaga kelancaran bicara.`}
 								</Text>
 							</View>
 						</View>
 						<Button
 							label={`Mulai sesi bersama ${survivorName}`}
+							icon="mic"
 							size="large"
 							fullWidth
 							onPress={() => router.push("/sesi-pilih")}
@@ -172,16 +190,20 @@ export default function SesiScreen() {
 				<FadeIn delay={120}>
 					<View style={styles.section}>
 						<View style={styles.sectionHead}>
-							<Text style={[type.h3, styles.sectionTitle]}>
-								Sesi terakhir
-							</Text>
+							<View style={styles.sectionTitleRow}>
+								<Icon name="history" size={20} color={colors.primary} />
+								<Text style={[type.h3, styles.sectionTitle]}>
+									Sesi terakhir
+								</Text>
+							</View>
 							<Pressable
 								accessibilityRole="button"
 								accessibilityLabel="Lihat semua riwayat"
 								onPress={() => router.push("/riwayat")}
-								style={({ pressed }) => [pressed && styles.pressed]}
+								style={({ pressed }) => [styles.seeAllBtn, pressed && styles.pressed]}
 							>
 								<Text style={[type.small, styles.link]}>Lihat semua</Text>
+								<Icon name="chevron" size={14} color={colors.primary} />
 							</Pressable>
 						</View>
 						{sessions === null && !error ? (
@@ -193,9 +215,11 @@ export default function SesiScreen() {
 							<Text style={[type.small, styles.emptyText]}>{error}</Text>
 						) : null}
 						{sessions && recent.length === 0 ? (
-							<Text style={[type.small, styles.emptyText]}>
-								Belum ada sesi tersimpan.
-							</Text>
+							<Card style={styles.emptyCard}>
+								<Text style={[type.small, styles.emptyText]}>
+									Belum ada sesi tersimpan. Mulai latihan pertama di atas!
+								</Text>
+							</Card>
 						) : null}
 						{recent.map((session) => (
 							<Pressable
@@ -219,17 +243,20 @@ export default function SesiScreen() {
 													recallTone(session.iu_recall_percent, session.status)
 												]
 											}
-											size={44}
+											size={46}
 										/>
 										<View style={styles.sessionBody}>
 											<Text style={[type.bodyStrong, styles.sessionWhen]}>
 												{formatSessionDate(session.completed_at)}
 											</Text>
 											<Text style={[type.small, styles.sessionMeta]}>
-												{session.story_title ?? "Cerita"} ·{" "}
-												{recallLabel(session.iu_recall_percent)}
+												{session.story_title ?? "Cerita"}
 											</Text>
 										</View>
+										<StatusChip
+											tone={recallTone(session.iu_recall_percent, session.status)}
+											label={recallLabel(session.iu_recall_percent)}
+										/>
 										<Icon
 											name="chevron"
 											size={18}
@@ -244,48 +271,69 @@ export default function SesiScreen() {
 
 				<FadeIn delay={180}>
 					<View style={styles.section}>
-						<Text style={[type.h3, styles.sectionTitle]}>
-							Ide topik obrolan
-						</Text>
-						<Card>
-							{topics.length === 0 ? (
+						<View style={styles.sectionTitleRow}>
+							<Icon name="sparkles" size={20} color={colors.primary} />
+							<Text style={[type.h3, styles.sectionTitle]}>
+								Ide topik obrolan
+							</Text>
+						</View>
+						{topics.length === 0 ? (
+							<Card style={styles.emptyCard}>
 								<Text style={[type.small, styles.emptyText]}>
-									Lengkapi topik favorit di data penyintas untuk melihat
-									ide obrolan di sini.
+									Lengkapi topik favorit di profil penyintas untuk melihat
+									ide obrolan hangat di sini.
 								</Text>
-							) : null}
-							{topics.map((topic, index) => (
-								<View
-									key={topic.id}
-									style={[
-										styles.topicRow,
-										index < topics.length - 1 &&
-											styles.topicDivider,
-									]}
-								>
-									<IconBadge icon={topic.icon} tone="primary" size={40} />
-									<View style={styles.topicBody}>
-										<Text style={[type.bodyStrong, styles.topicTitle]}>
-											{topic.title}
-										</Text>
-										<Text style={[type.small, styles.topicPrompt]}>
-											{topic.prompt}
-										</Text>
-									</View>
-								</View>
-							))}
-						</Card>
+							</Card>
+						) : (
+							<View style={styles.topicsGrid}>
+								{topics.map((topic) => (
+									<Card key={topic.id} style={styles.topicCard}>
+										<View style={styles.topicCardHeader}>
+											<IconBadge icon={topic.icon} tone="primary" size={36} />
+											<Text style={[type.bodyStrong, styles.topicTitle]}>
+												{topic.title}
+											</Text>
+										</View>
+										<View style={styles.promptBubble}>
+											<Text style={[type.small, styles.topicPrompt]}>
+												“{topic.prompt}”
+											</Text>
+										</View>
+									</Card>
+								))}
+							</View>
+						)}
 					</View>
 				</FadeIn>
 
 				<FadeIn delay={240}>
-					<View style={styles.note}>
-						<Icon name="info" size={16} color={colors.textSecondary} />
-						<Text style={[type.small, styles.noteText]}>
-							Lakukan saat {survivorName} tenang dan tidak terburu-buru. Tidak
-							ada salah atau benar.
-						</Text>
-					</View>
+					<Card variant="warm" style={styles.reminderCard}>
+						<View style={styles.reminderTop}>
+							<Mascot expression="menenangkan" size={68} decorative />
+							<View style={styles.reminderTextWrap}>
+								<Text style={[type.bodyStrong, styles.reminderTitle]}>
+									Tips Mendampingi {survivorName}
+								</Text>
+								<Text style={[type.small, styles.reminderSub]}>
+									Bercerita adalah ruang berekspresi santai, bukan ujian ingatan.
+								</Text>
+							</View>
+						</View>
+						<View style={styles.pillRow}>
+							<View style={styles.tipPill}>
+								<Text style={styles.tipEmoji}>🕊️</Text>
+								<Text style={[type.small, styles.tipPillText]}>Suasana Tenang</Text>
+							</View>
+							<View style={styles.tipPill}>
+								<Text style={styles.tipEmoji}>☕</Text>
+								<Text style={[type.small, styles.tipPillText]}>Santai & Santun</Text>
+							</View>
+							<View style={styles.tipPill}>
+								<Text style={styles.tipEmoji}>❤️</Text>
+								<Text style={[type.small, styles.tipPillText]}>Hargai Usaha</Text>
+							</View>
+						</View>
+					</Card>
 				</FadeIn>
 			</ScrollView>
 		</SafeAreaView>
@@ -302,15 +350,32 @@ const styles = StyleSheet.create({
 		paddingTop: spacing.md,
 		paddingBottom: 128,
 	},
+	headerRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+	},
+	headerTextWrap: {
+		flex: 1,
+	},
+	headerIconTile: {
+		width: 54,
+		height: 54,
+		borderRadius: radii.md,
+		backgroundColor: colors.primarySoft,
+		alignItems: "center",
+		justifyContent: "center",
+	},
 	pageTitle: {
 		color: colors.textPrimary,
 	},
 	pageSub: {
 		color: colors.textSecondary,
-		marginTop: 6,
+		marginTop: 4,
 	},
 	heroCard: {
-		marginTop: 20,
+		marginTop: 18,
 	},
 	heroTop: {
 		flexDirection: "row",
@@ -319,6 +384,8 @@ const styles = StyleSheet.create({
 	},
 	ringValue: {
 		color: colors.primary,
+		fontSize: 32,
+		lineHeight: 38,
 	},
 	ringLabel: {
 		color: colors.textSecondary,
@@ -326,12 +393,30 @@ const styles = StyleSheet.create({
 	heroSide: {
 		flex: 1,
 	},
+	targetBadge: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 5,
+		alignSelf: "flex-start",
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+		borderRadius: radii.pill,
+		backgroundColor: colors.primarySoft,
+		marginBottom: 6,
+	},
+	targetBadgeText: {
+		color: colors.primaryDark,
+		fontWeight: "700",
+		fontSize: 12,
+	},
 	heroSideTitle: {
 		color: colors.textPrimary,
+		fontSize: 17,
 	},
 	heroSideText: {
 		color: colors.textSecondary,
 		marginTop: 4,
+		lineHeight: 18,
 	},
 	heroButton: {
 		marginTop: 20,
@@ -345,15 +430,31 @@ const styles = StyleSheet.create({
 		justifyContent: "space-between",
 		marginBottom: 14,
 	},
+	sectionTitleRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginBottom: 12,
+	},
 	sectionTitle: {
 		color: colors.textPrimary,
+		marginBottom: 0,
+	},
+	seeAllBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
+		paddingVertical: 4,
+		paddingHorizontal: 6,
 	},
 	link: {
 		color: colors.primary,
 		fontWeight: "600",
 	},
 	sessionCard: {
-		marginBottom: 12,
+		marginBottom: 10,
+		paddingVertical: 14,
+		paddingHorizontal: 16,
 	},
 	sessionRow: {
 		flexDirection: "row",
@@ -365,54 +466,105 @@ const styles = StyleSheet.create({
 	},
 	sessionWhen: {
 		color: colors.textPrimary,
+		fontSize: 15,
 	},
 	sessionMeta: {
 		color: colors.textSecondary,
 		marginTop: 2,
 	},
-	topicRow: {
+	topicsGrid: {
+		gap: 12,
+	},
+	topicCard: {
+		padding: 14,
+	},
+	topicCardHeader: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 12,
-		paddingVertical: 12,
-	},
-	topicDivider: {
-		borderBottomWidth: 1,
-		borderBottomColor: colors.border,
-	},
-	topicBody: {
-		flex: 1,
+		gap: 10,
+		marginBottom: 10,
 	},
 	topicTitle: {
 		color: colors.textPrimary,
+		fontSize: 16,
+	},
+	promptBubble: {
+		backgroundColor: colors.surfaceWarm,
+		paddingHorizontal: 14,
+		paddingVertical: 10,
+		borderRadius: radii.sm,
+		borderLeftWidth: 3,
+		borderLeftColor: colors.primary,
 	},
 	topicPrompt: {
-		color: colors.textSecondary,
-		marginTop: 2,
+		color: colors.textPrimary,
+		fontStyle: "italic",
+		lineHeight: 20,
 	},
-	note: {
+	emptyCard: {
+		padding: 16,
+	},
+	emptyText: {
+		color: colors.textSecondary,
+		textAlign: "center",
+	},
+	reminderCard: {
+		marginTop: spacing.xxl,
+		padding: 18,
+	},
+	reminderTop: {
 		flexDirection: "row",
-		alignItems: "flex-start",
-		gap: 8,
-		marginTop: 20,
-		padding: 14,
-		borderRadius: radii.cardSmall,
-		backgroundColor: colors.surface,
+		alignItems: "center",
+		gap: 14,
 	},
-	noteText: {
+	reminderTextWrap: {
+		flex: 1,
+	},
+	reminderTitle: {
+		color: colors.textPrimary,
+		fontSize: 16,
+	},
+	reminderSub: {
 		color: colors.textSecondary,
-		flexShrink: 1,
+		marginTop: 3,
+		lineHeight: 18,
+	},
+	pillRow: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		gap: 8,
+		marginTop: 14,
+		paddingTop: 12,
+		borderTopWidth: 1,
+		borderTopColor: colors.border,
+	},
+	tipPill: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		paddingHorizontal: 10,
+		paddingVertical: 6,
+		borderRadius: radii.pill,
+		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
+	},
+	tipEmoji: {
+		fontSize: 14,
+	},
+	tipPillText: {
+		color: colors.textPrimary,
+		fontWeight: "600",
+		fontSize: 12,
 	},
 	loadingRow: {
 		flexDirection: "row",
 		alignItems: "center",
+		justifyContent: "center",
 		gap: 10,
-		paddingVertical: 12,
-	},
-	emptyText: {
-		color: colors.textSecondary,
+		paddingVertical: 16,
 	},
 	pressed: {
-		opacity: 0.7,
+		opacity: 0.75,
 	},
 });

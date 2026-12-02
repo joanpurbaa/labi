@@ -9,7 +9,7 @@ import {
 	View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Icon } from "../components/Icon";
+import { Icon, type IconName } from "../components/Icon";
 import { Mascot } from "../components/mascot/Mascot";
 import { AppHeader } from "../components/ui/AppHeader";
 import { Button } from "../components/ui/Button";
@@ -245,16 +245,25 @@ const MODE_OPTIONS = [
 
 						{metrics ? (
 							<Card style={styles.metricsCard}>
-								<Text style={[type.bodyStrong, styles.itemText]}>Catatan bicara</Text>
-								<Metric label="Kecepatan bicara" value={formatMetric(metrics.speech_rate_wpm ?? metrics.speech_rate, " kata/menit")} />
-								<Metric label="Frekuensi jeda" value={formatMetric(metrics.pause_rate_per_100_words, " per 100 kata")} />
-								<Metric label="Durasi jeda diam" value={formatDuration(metrics.silent_pause_total_ms)} />
-								<Metric label="Jumlah jeda diam" value={String(metrics.silent_pause_count)} />
-								{metrics.silent_pauses.map((pause) => (
-									<Text key={pause.ordinal} style={[type.small, styles.metricNote]}>
-										Jeda {pause.ordinal}: {formatDuration(pause.duration_ms)}
-									</Text>
-								))}
+								<View style={styles.metricsHeader}>
+									<Icon name="waveform" size={20} color={colors.primary} />
+									<Text style={[type.bodyStrong, styles.metricsTitle]}>Catatan Bicara & Ritme</Text>
+								</View>
+								<Metric icon="waveform" label="Kecepatan bicara" value={formatMetric(metrics.speech_rate_wpm ?? metrics.speech_rate, " kata/menit")} />
+								<Metric icon="clock" label="Frekuensi jeda" value={formatMetric(metrics.pause_rate_per_100_words, " per 100 kata")} />
+								<Metric icon="history" label="Durasi jeda diam" value={formatDuration(metrics.silent_pause_total_ms)} />
+								<Metric icon="sparkles" label="Jumlah jeda diam" value={String(metrics.silent_pause_count)} />
+								{metrics.silent_pauses.length > 0 ? (
+									<View style={styles.pausePillsWrap}>
+										{metrics.silent_pauses.map((pause) => (
+											<View key={pause.ordinal} style={styles.pausePill}>
+												<Text style={[type.small, styles.metricNote]}>
+													Jeda {pause.ordinal}: {formatDuration(pause.duration_ms)}
+												</Text>
+											</View>
+										))}
+									</View>
+								) : null}
 							</Card>
 						) : null}
 
@@ -474,11 +483,14 @@ const MODE_OPTIONS = [
 	);
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Metric({ label, value, icon }: { label: string; value: string; icon?: IconName }) {
 	return (
 		<View style={styles.metricRow}>
-			<Text style={[type.small, styles.metricLabel]}>{label}</Text>
-			<Text style={[type.small, styles.metricValue]}>{value}</Text>
+			<View style={styles.metricLabelWrap}>
+				{icon ? <Icon name={icon} size={15} color={colors.primary} /> : null}
+				<Text style={[type.body, styles.metricLabel]}>{label}</Text>
+			</View>
+			<Text style={[type.bodyStrong, styles.metricValue]}>{value}</Text>
 		</View>
 	);
 }
@@ -551,20 +563,56 @@ const styles = StyleSheet.create({
 	},
 	metricsCard: {
 		marginBottom: spacing.lg,
+		padding: 16,
+	},
+	metricsHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginBottom: 6,
+		paddingBottom: 8,
+		borderBottomWidth: 1,
+		borderBottomColor: colors.border,
+	},
+	metricsTitle: {
+		color: colors.textPrimary,
+		fontSize: 16,
 	},
 	metricRow: {
 		flexDirection: "row",
+		alignItems: "center",
 		justifyContent: "space-between",
 		gap: 12,
-		marginTop: spacing.md,
+		paddingVertical: 8,
+	},
+	metricLabelWrap: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		flex: 1,
 	},
 	metricLabel: {
 		color: colors.textSecondary,
-		flex: 1,
+		fontSize: 14,
 	},
 	metricValue: {
 		color: colors.textPrimary,
 		textAlign: "right",
+	},
+	pausePillsWrap: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		gap: 6,
+		marginTop: 10,
+		paddingTop: 8,
+		borderTopWidth: 1,
+		borderTopColor: colors.border,
+	},
+	pausePill: {
+		paddingHorizontal: 8,
+		paddingVertical: 4,
+		borderRadius: radii.sm,
+		backgroundColor: colors.surfaceWarm,
 	},
 	metricNote: {
 		color: colors.textSecondary,

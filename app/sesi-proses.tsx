@@ -14,7 +14,8 @@ import { Icon } from "../components/Icon";
 import { Mascot } from "../components/mascot/Mascot";
 import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
-import { colors, layout, shadows, spacing, type } from "../constants/theme";
+import { FadeIn } from "../components/ui/FadeIn";
+import { colors, layout, radii, shadows, spacing, type } from "../constants/theme";
 import * as api from "../lib/api";
 import type { AnalysisRead } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -30,16 +31,6 @@ import { ANALYSIS_TIMEOUT_MESSAGE } from "../lib/useAnalysisPolling";
 const POLL_INTERVAL_MS = 3000;
 const MAX_WAIT_MS = 240000;
 const MAX_POLL_ATTEMPTS = 80;
-
-function progressText(elapsedSec: number): string {
-	if (elapsedSec <= 15) {
-		return "Menyiapkan transkripsi audio...";
-	}
-	if (elapsedSec <= 35) {
-		return "Menganalisis jeda hening dan ritme bicara...";
-	}
-	return "Mengevaluasi unit informasi klinis dengan AI lokal (proses ini membutuhkan waktu 2–3 menit)...";
-}
 
 type FlowState = "checking" | "working" | "slow" | "failed" | "error";
 
@@ -444,11 +435,14 @@ export default function SesiProsesScreen() {
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
 			>
-				<Mascot
-					expression={state === "failed" ? "menenangkan" : "berpikir"}
-					size={140}
-					decorative
-				/>
+				<View style={styles.mascotHalo}>
+					<Mascot
+						expression={state === "failed" ? "menenangkan" : "berpikir"}
+						size={120}
+						decorative
+					/>
+				</View>
+
 				<Text style={[type.h2, styles.title]}>
 					{state === "failed"
 						? "Cerita belum bisa diproses"
@@ -456,7 +450,7 @@ export default function SesiProsesScreen() {
 							? "Tidak bisa memuat progres"
 							: state === "slow"
 								? "Masih kami siapkan"
-						: "Sedang menyusun hasil bicara Ibu…"}
+						: "Sedang Menyusun Hasil Bicara…"}
 				</Text>
 				<Text style={[type.body, styles.body]}>
 					{state === "failed"
@@ -467,13 +461,93 @@ export default function SesiProsesScreen() {
 								"Ada kendala saat memuat progres analisis. Coba lagi ya.")
 							: state === "slow"
 								? ANALYSIS_TIMEOUT_MESSAGE
-							: progressText(elapsedSec)}
+							: "LABI sedang menganalisis rekaman suara secara menyeluruh."}
 				</Text>
 
 				{state === "checking" || state === "working" ? (
-					<View style={styles.loadingRow}>
-						<ActivityIndicator color={colors.primary} />
-					</View>
+					<FadeIn style={styles.progressCardContainer}>
+						<Card style={styles.timelineCard}>
+							<View style={styles.timelineHeader}>
+								<View style={styles.livePill}>
+									<View style={styles.pulsingDot} />
+									<Text style={[type.small, styles.liveText]}>ANALISIS BERJALAN</Text>
+								</View>
+								<Text style={[type.small, styles.elapsedText]}>{elapsedSec} detik</Text>
+							</View>
+
+							<View style={styles.stepsWrap}>
+								{/* Step 1 */}
+								<View style={styles.stepItem}>
+									<View style={[styles.stepBullet, elapsedSec > 15 ? styles.stepBulletDone : styles.stepBulletActive]}>
+										{elapsedSec > 15 ? (
+											<Icon name="check" size={14} color={colors.surface} />
+										) : (
+											<ActivityIndicator size="small" color={colors.primary} />
+										)}
+									</View>
+									<View style={styles.stepContent}>
+										<Text style={[type.bodyStrong, styles.stepTitle]}>Transkripsi Suara</Text>
+										<Text style={[type.small, styles.stepSub]}>Mengubah ucapan penyintas menjadi teks</Text>
+									</View>
+								</View>
+
+								<View style={styles.stepLine} />
+
+								{/* Step 2 */}
+								<View style={styles.stepItem}>
+									<View style={[
+										styles.stepBullet,
+										elapsedSec > 35
+											? styles.stepBulletDone
+											: elapsedSec > 15
+												? styles.stepBulletActive
+												: styles.stepBulletIdle,
+									]}>
+										{elapsedSec > 35 ? (
+											<Icon name="check" size={14} color={colors.surface} />
+										) : elapsedSec > 15 ? (
+											<ActivityIndicator size="small" color={colors.primary} />
+										) : (
+											<Icon name="clock" size={14} color={colors.textSecondary} />
+										)}
+									</View>
+									<View style={styles.stepContent}>
+										<Text style={[type.bodyStrong, styles.stepTitle]}>Ritme & Jeda Bicara</Text>
+										<Text style={[type.small, styles.stepSub]}>Menghitung jeda hening dan kecepatan bicara</Text>
+									</View>
+								</View>
+
+								<View style={styles.stepLine} />
+
+								{/* Step 3 */}
+								<View style={styles.stepItem}>
+									<View style={[
+										styles.stepBullet,
+										elapsedSec > 35
+											? styles.stepBulletActive
+											: styles.stepBulletIdle,
+									]}>
+										{elapsedSec > 35 ? (
+											<ActivityIndicator size="small" color={colors.primary} />
+										) : (
+											<Icon name="sparkles" size={14} color={colors.textSecondary} />
+										)}
+									</View>
+									<View style={styles.stepContent}>
+										<Text style={[type.bodyStrong, styles.stepTitle]}>Unit Ingatan Klinis</Text>
+										<Text style={[type.small, styles.stepSub]}>Mengevaluasi detail cerita yang diingat</Text>
+									</View>
+								</View>
+							</View>
+						</Card>
+
+						<View style={styles.safeNoteRow}>
+							<Icon name="heart" size={16} color={colors.textSecondary} />
+							<Text style={[type.small, styles.safeNoteText]}>
+								Rekaman suara tersimpan aman di perangkat.
+							</Text>
+						</View>
+					</FadeIn>
 				) : null}
 
 				{state === "slow" ? (
@@ -552,17 +626,128 @@ const styles = StyleSheet.create({
 		alignItems: "center",
 		justifyContent: "center",
 		paddingHorizontal: layout.screenPadding,
+		paddingTop: spacing.lg,
 		paddingBottom: spacing.xxl,
+	},
+	mascotHalo: {
+		width: 140,
+		height: 140,
+		borderRadius: 70,
+		backgroundColor: colors.surfaceWarm,
+		alignItems: "center",
+		justifyContent: "center",
+		borderWidth: 2,
+		borderColor: colors.borderStrong,
+		marginBottom: 4,
 	},
 	title: {
 		color: colors.textPrimary,
 		textAlign: "center",
-		marginTop: spacing.xl,
+		marginTop: spacing.lg,
 	},
 	body: {
 		color: colors.textSecondary,
 		textAlign: "center",
-		marginTop: spacing.sm,
+		marginTop: spacing.xs,
+		maxWidth: 320,
+		lineHeight: 20,
+	},
+	progressCardContainer: {
+		alignSelf: "stretch",
+		marginTop: spacing.xl,
+	},
+	timelineCard: {
+		padding: 16,
+	},
+	timelineHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginBottom: 16,
+		paddingBottom: 12,
+		borderBottomWidth: 1,
+		borderBottomColor: colors.border,
+	},
+	livePill: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
+		backgroundColor: colors.primarySoft,
+		paddingHorizontal: 8,
+		paddingVertical: 4,
+		borderRadius: radii.pill,
+	},
+	pulsingDot: {
+		width: 8,
+		height: 8,
+		borderRadius: 4,
+		backgroundColor: colors.primary,
+	},
+	liveText: {
+		color: colors.primaryDark,
+		fontWeight: "800",
+		fontSize: 10,
+		letterSpacing: 0.8,
+	},
+	elapsedText: {
+		color: colors.textSecondary,
+		fontWeight: "600",
+	},
+	stepsWrap: {
+		gap: 0,
+	},
+	stepItem: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+	},
+	stepBullet: {
+		width: 32,
+		height: 32,
+		borderRadius: 16,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	stepBulletDone: {
+		backgroundColor: colors.leaf,
+	},
+	stepBulletActive: {
+		backgroundColor: colors.primarySoft,
+		borderWidth: 1.5,
+		borderColor: colors.primary,
+	},
+	stepBulletIdle: {
+		backgroundColor: colors.surfaceWarm,
+		borderWidth: 1,
+		borderColor: colors.border,
+	},
+	stepContent: {
+		flex: 1,
+	},
+	stepTitle: {
+		color: colors.textPrimary,
+		fontSize: 14,
+	},
+	stepSub: {
+		color: colors.textSecondary,
+		marginTop: 2,
+	},
+	stepLine: {
+		width: 2,
+		height: 16,
+		backgroundColor: colors.border,
+		marginLeft: 15,
+		marginVertical: 2,
+	},
+	safeNoteRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 8,
+		marginTop: 14,
+	},
+	safeNoteText: {
+		color: colors.textSecondary,
 	},
 	loadingRow: {
 		marginTop: spacing.xl,

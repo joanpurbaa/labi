@@ -91,6 +91,12 @@ export default function PerkembanganScreen() {
 		(point) => point.iu_recall_percent ?? 0,
 	);
 
+	const delta =
+		typeof trend?.latest?.iu_recall_percent === "number" &&
+		typeof trend?.baseline?.iu_recall_percent === "number"
+			? Math.round(trend.latest.iu_recall_percent - trend.baseline.iu_recall_percent)
+			: null;
+
 	return (
 		<SafeAreaView style={styles.safe} edges={["top"]}>
 			<AppHeader title="Perkembangan" onBack={() => router.back()} />
@@ -116,7 +122,7 @@ export default function PerkembanganScreen() {
 					<FadeIn>
 						<Card style={styles.exampleCard}>
 							<Text style={[type.bodyStrong, styles.chartTitle]}>Belum ada data perkembangan</Text>
-							<Text style={[type.body, styles.summaryText]}>Catatan sesi dan perubahan akan muncul setelah sesi pertama selesai.</Text>
+							<Text style={[type.body, styles.summaryText]}>Catatan sesi dan grafik perubahan akan muncul setelah sesi pertama selesai dan dinilai.</Text>
 						</Card>
 					</FadeIn>
 				) : null}
@@ -124,18 +130,23 @@ export default function PerkembanganScreen() {
 				{ready && !error && !showExample ? (
 					<>
 						<FadeIn>
-							<Card>
+							<Card variant="warm" style={styles.summaryCard}>
 								<View style={styles.summaryTop}>
 									<Mascot
 										expression={statusToExpression(
 											recallTone(trend?.latest?.iu_recall_percent ?? null),
 										)}
-										size={48}
+										size={56}
 									/>
-									<StatusChip
-										tone={recallTone(trend?.latest?.iu_recall_percent ?? null)}
-										label={recallLabel(trend?.latest?.iu_recall_percent ?? null)}
-									/>
+									<View style={styles.summaryStatusCol}>
+										<StatusChip
+											tone={recallTone(trend?.latest?.iu_recall_percent ?? null)}
+											label={recallLabel(trend?.latest?.iu_recall_percent ?? null)}
+										/>
+										<Text style={[type.small, styles.latestDateLabel]}>
+											Evaluasi Terkini
+										</Text>
+									</View>
 								</View>
 								<Text style={[type.body, styles.summaryText]}>
 									{summaryMessage(survivorName, trend)}
@@ -161,6 +172,14 @@ export default function PerkembanganScreen() {
 									icon="clock"
 									tone="accent"
 								/>
+								{delta !== null ? (
+									<StatTile
+										label="Dari awal"
+										value={delta > 0 ? `+${delta}%` : `${delta}%`}
+										icon="chart"
+										tone={delta >= 0 ? "leaf" : "orange"}
+									/>
+								) : null}
 							</View>
 						</FadeIn>
 
@@ -235,14 +254,26 @@ const styles = StyleSheet.create({
 		paddingHorizontal: layout.screenPadding,
 		paddingBottom: spacing.xxxl,
 	},
+	summaryCard: {
+		padding: 18,
+	},
 	summaryTop: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 12,
+		gap: 14,
 		marginBottom: 12,
+	},
+	summaryStatusCol: {
+		gap: 4,
+		alignItems: "flex-start",
+	},
+	latestDateLabel: {
+		color: colors.textSecondary,
+		fontSize: 12,
 	},
 	summaryText: {
 		color: colors.textPrimary,
+		lineHeight: 22,
 	},
 	statsRow: {
 		flexDirection: "row",

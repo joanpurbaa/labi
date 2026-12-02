@@ -15,11 +15,12 @@ import { AppHeader } from "../components/ui/AppHeader";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
 import { FadeIn } from "../components/ui/FadeIn";
+import { IconBadge } from "../components/ui/IconBadge";
+import { StatusChip } from "../components/ui/StatusChip";
 import {
 	colors,
 	layout,
 	radii,
-
 	spacing,
 	type,
 } from "../constants/theme";
@@ -163,10 +164,32 @@ export default function SesiPilihScreen() {
 				contentContainerStyle={styles.content}
 				showsVerticalScrollIndicator={false}
 			>
-				<View style={styles.hero}>
-					<Mascot expression="menyambut" size={96} decorative />
-					<Text style={[type.body, styles.intro]}>
-						Pilih satu cerita untuk diceritakan ulang oleh {survivorName}.
+				<FadeIn>
+					<Card variant="warm" style={styles.heroCard}>
+						<View style={styles.heroRow}>
+							<Mascot expression="menyambut" size={80} decorative />
+							<View style={styles.heroText}>
+								<Text style={[type.bodyStrong, styles.heroTitle]}>
+									Waktunya Mendengarkan Cerita
+								</Text>
+								<Text style={[type.body, styles.intro]}>
+									Pilih satu cerita untuk dibacakan kepada {survivorName}, lalu minta ia menceritakannya kembali.
+								</Text>
+							</View>
+						</View>
+						<View style={styles.tipRow}>
+							<Icon name="sparkles" size={16} color={colors.primary} />
+							<Text style={[type.small, styles.tipText]}>
+								Bacakan dengan tempo santai & intonasi ramah (~2 menit).
+							</Text>
+						</View>
+					</Card>
+				</FadeIn>
+
+				<View style={styles.sectionHeader}>
+					<Text style={[type.h3, styles.sectionTitle]}>Daftar Cerita</Text>
+					<Text style={[type.small, styles.sectionCount]}>
+						{stories ? `${stories.length} cerita tersedia` : ""}
 					</Text>
 				</View>
 
@@ -181,7 +204,7 @@ export default function SesiPilihScreen() {
 					<View style={styles.loading}>
 						<ActivityIndicator color={colors.primary} />
 						<Text style={[type.body, styles.loadingText]}>
-							Memuat cerita…
+							Menyiapkan cerita…
 						</Text>
 					</View>
 				) : null}
@@ -194,7 +217,7 @@ export default function SesiPilihScreen() {
 				) : null}
 
 				{stories
-					? stories.map((story, index) => (
+					? stories.map((story) => (
 							<FadeIn key={story.id}>
 								<Pressable
 									accessibilityRole="button"
@@ -202,6 +225,7 @@ export default function SesiPilihScreen() {
 									disabled={startingId !== null}
 									onPress={() => start(story)}
 									style={({ pressed }) => [
+										styles.storyPressable,
 										pressed && styles.pressed,
 										startingId !== null &&
 											startingId !== story.id &&
@@ -209,28 +233,38 @@ export default function SesiPilihScreen() {
 									]}
 								>
 									<Card style={styles.storyCard}>
-										<View style={styles.iconWrap}>
-											<Icon name="book" size={24} color={colors.primary} />
+										<View style={styles.storyRow}>
+											<IconBadge icon="book" tone="primary" size={46} />
+											<View style={styles.storyText}>
+												<Text style={[type.bodyStrong, styles.storyTitle]}>
+													{story.title}
+												</Text>
+												<View style={styles.metaRow}>
+													<StatusChip
+														tone="stable"
+														label={
+															typeof story.version === "number"
+																? `Versi ${story.version}`
+																: "Siap dibaca"
+														}
+													/>
+													<Text style={[type.small, styles.durationText]}>
+														~2–3 menit
+													</Text>
+												</View>
+											</View>
+											{startingId === story.id ? (
+												<ActivityIndicator color={colors.primary} />
+											) : (
+												<View style={styles.actionCircle}>
+													<Icon
+														name="chevron"
+														size={18}
+														color={colors.primary}
+													/>
+												</View>
+											)}
 										</View>
-										<View style={styles.storyText}>
-											<Text style={[type.bodyStrong, styles.storyTitle]}>
-												{story.title}
-											</Text>
-											<Text style={[type.small, styles.storyMeta]}>
-												{typeof story.version === "number"
-													? `Versi ${story.version}`
-													: "Siap diceritakan"}
-											</Text>
-										</View>
-										{startingId === story.id ? (
-											<ActivityIndicator color={colors.primary} />
-										) : (
-											<Icon
-												name="chevron"
-												size={18}
-												color={colors.textSecondary}
-											/>
-										)}
 									</Card>
 								</Pressable>
 							</FadeIn>
@@ -250,14 +284,103 @@ const styles = StyleSheet.create({
 		paddingHorizontal: layout.screenPadding,
 		paddingBottom: spacing.xxxl,
 	},
-	hero: {
+	heroCard: {
+		marginTop: 8,
+		marginBottom: spacing.xl,
+		padding: 16,
+	},
+	heroRow: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 16,
-		marginBottom: spacing.xl,
+		gap: 14,
+	},
+	heroText: {
+		flex: 1,
+	},
+	heroTitle: {
+		color: colors.textPrimary,
+		fontSize: 16,
 	},
 	intro: {
+		color: colors.textSecondary,
+		marginTop: 4,
+		lineHeight: 20,
+	},
+	tipRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginTop: 12,
+		paddingTop: 10,
+		borderTopWidth: 1,
+		borderTopColor: colors.border,
+	},
+	tipText: {
+		color: colors.textSecondary,
 		flex: 1,
+	},
+	sectionHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		marginBottom: 12,
+	},
+	sectionTitle: {
+		color: colors.textPrimary,
+	},
+	sectionCount: {
+		color: colors.textSecondary,
+	},
+	storyPressable: {
+		marginBottom: 12,
+	},
+	storyCard: {
+		padding: 16,
+	},
+	storyRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 14,
+	},
+	storyText: {
+		flex: 1,
+	},
+	storyTitle: {
+		color: colors.textPrimary,
+		fontSize: 16,
+	},
+	metaRow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+		marginTop: 6,
+	},
+	durationText: {
+		color: colors.textSecondary,
+	},
+	actionCircle: {
+		width: 36,
+		height: 36,
+		borderRadius: 18,
+		backgroundColor: colors.primarySoft,
+		alignItems: "center",
+		justifyContent: "center",
+	},
+	dim: {
+		opacity: 0.5,
+	},
+	pressed: {
+		opacity: 0.8,
+		transform: [{ scale: 0.98 }],
+	},
+	loading: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "center",
+		gap: 10,
+		paddingVertical: spacing.xl,
+	},
+	loadingText: {
 		color: colors.textSecondary,
 	},
 	error: {
@@ -272,45 +395,5 @@ const styles = StyleSheet.create({
 	errorText: {
 		flex: 1,
 		color: colors.danger,
-	},
-	loading: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 10,
-		paddingVertical: spacing.xl,
-	},
-	loadingText: {
-		color: colors.textSecondary,
-	},
-	storyCard: {
-		marginBottom: 12,
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 14,
-		minHeight: 72,
-	},
-	iconWrap: {
-		width: 52,
-		height: 52,
-		borderRadius: radii.icon,
-		backgroundColor: colors.primarySoft,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	storyText: {
-		flex: 1,
-	},
-	storyTitle: {
-		color: colors.textPrimary,
-	},
-	storyMeta: {
-		color: colors.textSecondary,
-		marginTop: 2,
-	},
-	dim: {
-		opacity: 0.5,
-	},
-	pressed: {
-		opacity: 0.7,
 	},
 });

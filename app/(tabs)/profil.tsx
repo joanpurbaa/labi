@@ -95,15 +95,20 @@ function InfoRow({
 	label,
 	value,
 	last,
+	icon,
 }: {
 	label: string;
 	value: string | null;
 	last?: boolean;
+	icon?: IconName;
 }) {
 	const filled = Boolean(value && value.trim());
 	return (
 		<View style={[styles.row, !last && styles.rowDivider]}>
-			<Text style={[type.body, styles.rowLabel]}>{label}</Text>
+			<View style={styles.labelGroup}>
+				{icon ? <Icon name={icon} size={18} color={colors.primary} /> : null}
+				<Text style={[type.body, styles.rowLabel]}>{label}</Text>
+			</View>
 			<Text
 				style={[
 					type.bodyStrong,
@@ -266,8 +271,8 @@ export default function ProfilScreen() {
 
 				<FadeIn delay={60}>
 					<Section title="Akun pendamping" icon="profile">
-						<InfoRow label="Nama" value={companionName} />
-						<InfoRow label="Email" value={companionEmail} last />
+						<InfoRow label="Nama" value={companionName} icon="profile" />
+						<InfoRow label="Email" value={companionEmail} icon="doc" last />
 					</Section>
 				</FadeIn>
 
@@ -278,6 +283,7 @@ export default function ProfilScreen() {
 								<InfoRow
 									label="Nama panggilan"
 									value={formatName(survivorProfile.survivorNickname)}
+									icon="smile"
 								/>
 								<InfoRow
 									label="Rentang usia"
@@ -285,6 +291,7 @@ export default function ProfilScreen() {
 										AGE_RANGE_OPTIONS,
 										survivorProfile.ageRange,
 									)}
+									icon="calendar"
 								/>
 								<InfoRow
 									label="Bahasa utama"
@@ -292,6 +299,7 @@ export default function ProfilScreen() {
 										LANGUAGE_OPTIONS,
 										survivorProfile.primaryLanguage,
 									)}
+									icon="book"
 								/>
 								<InfoRow
 									label="Preferensi instruksi"
@@ -299,6 +307,7 @@ export default function ProfilScreen() {
 										INSTRUCTION_OPTIONS,
 										survivorProfile.instructionPreference,
 									)}
+									icon="sparkles"
 								/>
 								<InfoRow
 									label="Durasi sesi"
@@ -306,10 +315,12 @@ export default function ProfilScreen() {
 										DURATION_OPTIONS,
 										survivorProfile.preferredSessionDuration,
 									)}
+									icon="clock"
 								/>
 								<InfoRow
 									label="Mode latihan"
 									value={optionLabel(MODE_OPTIONS, survivorProfile.practiceMode)}
+									icon="session"
 								/>
 								<ChipRow
 									label="Tujuan komunikasi"
@@ -334,10 +345,12 @@ export default function ProfilScreen() {
 											? "Sudah dijelaskan ke penyintas"
 											: "Belum dikonfirmasi"
 									}
+									icon="check"
 								/>
 								<InfoRow
 									label="Terakhir diperbarui"
 									value={formatDateTime(survivorProfile.updatedAt)}
+									icon="history"
 									last
 								/>
 							</>
@@ -551,6 +564,12 @@ const styles = StyleSheet.create({
 		minHeight: 56,
 		paddingVertical: 14,
 	},
+	labelGroup: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		flexShrink: 0,
+	},
 	rowDivider: {
 		borderBottomWidth: 1,
 		borderBottomColor: colors.border,
@@ -619,6 +638,8 @@ const styles = StyleSheet.create({
 		padding: 16,
 		borderRadius: radii.cardSmall,
 		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
 		marginBottom: spacing.xl,
 	},
 	noteTile: {

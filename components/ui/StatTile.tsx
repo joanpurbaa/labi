@@ -1,5 +1,5 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { colors } from "../../constants/theme";
+import { colors, shadows } from "../../constants/theme";
 import { Icon, type IconName } from "../Icon";
 import { IconBadge, type BadgeTone } from "./IconBadge";
 import { AppText } from "./AppText";
@@ -43,8 +43,11 @@ const styles = StyleSheet.create({
 		flex: 1,
 		backgroundColor: colors.surface,
 		borderRadius: 20,
+		borderWidth: 1,
+		borderColor: colors.border,
 		padding: 16,
 		gap: 6,
+		...shadows.card,
 	},
 	value: {
 		color: colors.textPrimary,

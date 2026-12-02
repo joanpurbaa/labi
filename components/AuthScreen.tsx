@@ -9,8 +9,10 @@ import {
 	View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { colors, gradients, layout, radii, type } from "../constants/theme";
+import { colors, gradients, layout, radii, shadows, spacing, type } from "../constants/theme";
 import { Mascot } from "./mascot/Mascot";
+import { Icon } from "./Icon";
+import { FadeIn } from "./ui/FadeIn";
 
 type AuthScreenProps = {
 	title: string;
@@ -20,26 +22,24 @@ type AuthScreenProps = {
 
 function AuthContent({ title, subtitle, children }: AuthScreenProps) {
 	return (
-		<>
-			{/* <View style={styles.brandRow}>
-				<View style={styles.brandMark}>
-					<Icon name="brand" size={24} color={colors.primary} />
+		<FadeIn>
+			<View style={styles.topBrand}>
+				<View style={styles.brandIconWrap}>
+					<Icon name="brand" size={26} color={colors.primary} />
 				</View>
-				<View>
-					<Text style={[type.h3, styles.brandName]}>LABI</Text>
-					<Text style={[type.small, styles.brandTagline]}>Lansia Berbicara</Text>
-				</View>
-			</View> */}
+				<Text style={[type.h3, styles.brandName]}>LABI</Text>
+			</View>
 
-			{/* <Photo photo="lansia2" radius="xl" kenBurns label style={styles.heroPhoto} /> */}
+			<View style={styles.mascotWrap}>
+				<Mascot expression="menyambut" size={130} decorative style={styles.mascot} />
+			</View>
 
-			<Mascot expression="menyambut" size={160} decorative style={styles.mascot} />
-
-			<Text style={[type.display, styles.title]}>{title}</Text>
-			<Text style={[type.body, styles.subtitle]}>{subtitle}</Text>
-
-			<View style={styles.form}>{children}</View>
-		</>
+			<View style={styles.cardContainer}>
+				<Text style={[type.h1, styles.title]}>{title}</Text>
+				<Text style={[type.body, styles.subtitle]}>{subtitle}</Text>
+				<View style={styles.form}>{children}</View>
+			</View>
+		</FadeIn>
 	);
 }
 
@@ -86,45 +86,58 @@ const styles = StyleSheet.create({
 	content: {
 		flexGrow: 1,
 		paddingHorizontal: layout.screenPadding,
-		paddingTop: 28,
-		paddingBottom: 32,
+		paddingTop: 16,
+		paddingBottom: 36,
+		justifyContent: "center",
 	},
-	brandRow: {
+	topBrand: {
 		flexDirection: "row",
 		alignItems: "center",
-		gap: 12,
+		justifyContent: "center",
+		gap: 8,
+		marginBottom: 8,
 	},
-	brandMark: {
-		width: 48,
-		height: 48,
-		borderRadius: radii.icon,
+	brandIconWrap: {
+		width: 38,
+		height: 38,
+		borderRadius: 12,
 		backgroundColor: colors.primarySoft,
 		alignItems: "center",
 		justifyContent: "center",
 	},
 	brandName: {
-		color: colors.textPrimary,
+		color: colors.primaryDark,
+		letterSpacing: 1.2,
+		fontWeight: "800",
 	},
-	brandTagline: {
-		color: colors.textSecondary,
-		marginTop: 1,
-	},
-	heroPhoto: {
-		marginTop: 24,
+	mascotWrap: {
+		alignItems: "center",
+		marginBottom: -16,
+		zIndex: 2,
 	},
 	mascot: {
 		alignSelf: "center",
-		marginTop: 20,
+	},
+	cardContainer: {
+		backgroundColor: colors.surface,
+		borderRadius: radii.card,
+		borderWidth: 1,
+		borderColor: colors.border,
+		padding: spacing.xl,
+		paddingTop: spacing.xxl,
+		...shadows.card,
 	},
 	title: {
 		color: colors.textPrimary,
-		marginTop: 32,
+		textAlign: "center",
 	},
 	subtitle: {
 		color: colors.textSecondary,
-		marginTop: 8,
+		textAlign: "center",
+		marginTop: 6,
+		marginBottom: 4,
 	},
 	form: {
-		marginTop: 28,
+		marginTop: 20,
 	},
 });

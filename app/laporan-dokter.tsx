@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Icon, type IconName } from "../components/Icon";
 import { Mascot } from "../components/mascot/Mascot";
 import { AppHeader } from "../components/ui/AppHeader";
+import { Button } from "../components/ui/Button";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
 import { FadeIn } from "../components/ui/FadeIn";
@@ -347,17 +348,15 @@ export default function LaporanDokterScreen() {
 							</FadeIn>
 						))}
 
-						<Pressable
-							accessibilityRole="button"
-							accessibilityLabel="Bagikan laporan"
-							onPress={share}
-							style={({ pressed }) => [styles.shareButton, pressed && styles.pressed]}
-						>
-							<Icon name="doc" size={20} color={colors.surface} />
-							<Text style={[type.bodyStrong, styles.shareText]}>
-								Bagikan laporan
-							</Text>
-						</Pressable>
+						<View style={styles.shareWrap}>
+							<Button
+								label="Bagikan Laporan ke Dokter"
+								icon="doc"
+								size="large"
+								fullWidth
+								onPress={share}
+							/>
+						</View>
 
 						<View style={styles.note}>
 							<Icon name="info" size={16} color={colors.textSecondary} />
@@ -469,6 +468,10 @@ const styles = StyleSheet.create({
 		backgroundColor: colors.primary,
 		marginTop: 8,
 	},
+	shareWrap: {
+		marginTop: spacing.xl,
+		marginBottom: spacing.md,
+	},
 	shareText: {
 		color: colors.surface,
 	},
@@ -480,6 +483,8 @@ const styles = StyleSheet.create({
 		padding: 14,
 		borderRadius: radii.cardSmall,
 		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
 	noteText: {
 		color: colors.textSecondary,

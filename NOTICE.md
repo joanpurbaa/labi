@@ -7,7 +7,7 @@ dicantumkan sesuai ketentuan masing-masing lisensi.
 
 - **Fluent Emoji** — Microsoft, lisensi MIT.
   Sumber: https://github.com/microsoft/fluentui-emoji
-  Berkas disimpan di `assets/icons3d/*.png`, teks lisensi lengkap di
+  Berkas disimpan di `assets/icons3d/*.webp`, teks lisensi lengkap di
   `assets/icons3d/LICENSE-fluentui-emoji.txt`.
   Ikon yang dipakai: studio microphone, spiral calendar, bar chart, open book, memo,
   clipboard, bell, sunrise, sun, hot beverage, crescent moon, red heart, sparkles,

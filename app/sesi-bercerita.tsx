@@ -511,6 +511,12 @@ export default function SesiBerceritaScreen() {
 								kembali.
 							</Text>
 							<View style={styles.stimulus}>
+								<View style={styles.storyPill}>
+									<Icon name="book" size={14} color={colors.primary} />
+									<Text style={[type.small, styles.storyPillText]}>
+										CERITA LATIHAN
+									</Text>
+								</View>
 								<Text style={[type.survivorTitle, styles.storyTitle]}>
 									{story?.title ?? "Memuat cerita…"}
 								</Text>
@@ -722,6 +728,8 @@ const styles = StyleSheet.create({
 		height: 48,
 		borderRadius: 24,
 		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.border,
 		alignItems: "center",
 		justifyContent: "center",
 		...shadows.pill,
@@ -792,8 +800,26 @@ const styles = StyleSheet.create({
 	stimulus: {
 		backgroundColor: colors.surface,
 		borderRadius: radii.card,
-		padding: spacing.lg,
+		borderWidth: 1,
+		borderColor: colors.border,
+		padding: spacing.xl,
 		...shadows.card,
+	},
+	storyPill: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "center",
+		gap: 6,
+		paddingHorizontal: 10,
+		paddingVertical: 4,
+		borderRadius: radii.pill,
+		backgroundColor: colors.primarySoft,
+		marginBottom: 12,
+	},
+	storyPillText: {
+		color: colors.primary,
+		fontWeight: "700",
+		letterSpacing: 0.5,
 	},
 	storyTitle: {
 		color: colors.textPrimary,
@@ -812,6 +838,8 @@ const styles = StyleSheet.create({
 		paddingHorizontal: 16,
 		borderRadius: 999,
 		backgroundColor: colors.primarySoft,
+		borderWidth: 1,
+		borderColor: colors.border,
 	},
 	assistText: {
 		color: colors.primaryDark,
